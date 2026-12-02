@@ -1,4 +1,4 @@
-// Scroll-driven 3D background. Replaces net3d.js as the module site.js loads.
+// Scroll-driven 3D background. It took over from the earlier module net3d.js, which drew the network behind the first screen only.
 // A fixed stage sits behind the page. The first screen shows the light network on paper, as before. After the hero the
 // sections are opaque, and the stage shows only through empty full-width windows placed between chapters, where the
 // points morph from one formation to the next as each window scrolls past. Text never sits on the stage.
@@ -7,7 +7,7 @@
 // The pure parts (formations, window plan, blend, level choice) touch neither window nor document at import time,
 // so Node can test them.
 
-export const DEFAULT_LEVEL = "medium";
+export const DEFAULT_LEVEL = "bold";
 export const LEVELS = ["calm", "medium", "bold"];
 export const COUNT = 420;
 export const FORMATIONS = ["network", "layers", "rings", "clusters", "constellation", "settle"];
@@ -67,7 +67,7 @@ function seeded(seed) {
 }
 const gauss = (rand) => Math.sqrt(-2 * Math.log(rand() || 1e-9)) * Math.cos(Math.PI * 2 * rand());
 
-// The loose network: the point generation of net3d.js, seeded.
+// The loose network: the point generation of the earlier network module, seeded.
 const networkCache = new Map();
 function networkPoints(count) {
   if (networkCache.has(count)) return networkCache.get(count);
@@ -369,7 +369,7 @@ export function resolveLevel(search, stored, fallback = DEFAULT_LEVEL, small = f
   return "medium";
 }
 
-// Canvas opacity: as net3d.js on the first screen; full once the stage is dark.
+// Canvas opacity: as the earlier network module on the first screen; full once the stage is dark.
 export function canvasOpacity(scrolled, shift, dark) {
   const s = scrolled < 0 ? 0 : scrolled > 1 ? 1 : scrolled;
   const today = Math.max(1 - s * 0.7, shift * 0.95);
@@ -740,7 +740,7 @@ export async function start(hero, onReady) {
       const fade = canvasOpacity(scrolled, shift, 0);
 
       if (split > 0) {
-        // Hero pass: the network, light green on paper, exactly as net3d.js drew it.
+        // Hero pass: the network, light green on paper, exactly as the earlier network module drew it.
         setShape(0, 0, 0);
         setLines(0, 0, 1, 0, false, fade);
         cPoint.copy(cHero).lerp(cGlow, shift);
