@@ -428,14 +428,17 @@ if (net && net.getContext) {
     catch (error) { return false; }
   })();
   if (webgl && !reduce.matches && window.innerWidth >= 320) {
-    const later = window.requestIdleCallback || ((fn) => setTimeout(fn, 600));
-    window.addEventListener("load", () => later(() => {
-      import("./net3d.js").then((mod) => mod.start(hero, () => {
+    // The idle callback has a timeout so a busy first screen cannot starve it; a page that has already loaded starts at once.
+    const later = (fn) => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 600));
+    const begin = () => later(() => {
+      import("./bg3d.js").then((mod) => mod.start(hero, () => {
         retired = true;
         stop();
         net.classList.add("off");
       })).catch(() => { /* the 2D network simply stays */ });
-    }));
+    });
+    if (document.readyState === "complete") begin();
+    else window.addEventListener("load", begin);
   }
 }
 
