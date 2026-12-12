@@ -27,6 +27,59 @@
 <script type="module" src="stages.js"></script>
 <script type="module" src="selfcheck.js"></script>
 <script type="module" src="layers.js"></script>
+<style>
+/* Run comparison and project paths */
+.hero{padding-block:46px 62px;align-items:start}
+.hero .intro>p.lede,.hero .intro>p.who{text-align:left;hyphens:none;text-wrap:pretty}
+.hero .intro .primary,.hero .receipt,.pathways{text-shadow:none}
+.hero .net{opacity:.42}
+.hero .explorer{margin-top:1.55rem}
+.hero .actions{margin-top:1rem}
+.hero .who{margin-top:1rem}
+.receipt{box-shadow:0 12px 28px -17px #06281b99}
+.receipt .cmd-bar{padding:.52rem .9rem}
+.receipt .cmd-copy{background:none;color:var(--mint);border:1px solid #6b9b80;font-size:.73rem;padding:.38rem .55rem}
+.receipt .cmd-copy:hover{background:#345943}
+.receipt .cmd-copy.copied{color:#fff}
+.receipt fieldset{gap:.4rem;padding:.85rem .9rem .35rem}
+.receipt label{flex:1}
+.receipt label span{text-align:center;padding:.5rem .3rem}
+.run-path{margin:.65rem .95rem .95rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;padding:0}
+.run-path li{position:relative;display:grid;gap:.22rem;justify-items:center;align-content:start;color:var(--mint);text-align:center}
+.run-path li.broken{color:#ffcb88}
+.run-path li:before{content:"";position:absolute;top:11px;width:100%;left:50%;height:2px;background:#4b6c60}
+.run-path li:last-child:before{display:none}
+.run-path b{z-index:1;display:grid;place-items:center;line-height:1;font-size:1.05rem;width:24px;height:24px;border-radius:50%;color:var(--dark);background:var(--mint);box-shadow:0 0 0 4px var(--dark)}
+.run-path .broken b{background:#ffcb88}
+.run-path span{font:500 .72rem/1.3 var(--mono);letter-spacing:.015em;color:#bbcec5;margin-top:.25rem}
+.run-path strong{font:650 .91rem/1.2 system-ui,sans-serif}
+.run-path .status b{background:#c9d8e5}
+.run-path .status strong{color:#e2ebf1}
+.receipt-case .receipt-result{padding-top:.75rem;border-top:1px solid #355444}
+.receipt-case .receipt-source{margin-bottom:.55rem}
+.receipt-cli{margin:.15rem .9rem .7rem}
+.receipt-cli summary,.receipt-setup summary{font:600 .82rem/1.35 system-ui,sans-serif;color:#d9e8df;cursor:pointer}
+.receipt-cli pre{padding-inline:0}
+.receipt-cli .cmd-out{padding-bottom:.1rem}
+.receipt .receipt-setup summary{color:var(--warm)}
+.receipt-source+.case-link{display:inline-block;margin:0 .9rem .55rem 0;color:#e3eae6}
+.receipt .case-link:focus-visible{outline:2px solid #fff}
+@media(prefers-reduced-motion:no-preference){.run-path b{animation:record-in .35s ease-out backwards}.run-path li+li b{animation-delay:.11s}.run-path li:last-child b{animation-delay:.22s}@keyframes record-in{from{transform:scale(.6);opacity:.2}to{transform:scale(1);opacity:1}}}
+.pathways{background:#f0f4eb;border:1px solid #c5d5c7;border-radius:10px;padding:clamp(1rem,2.4vw,2rem);margin-block:1.25rem 2rem;color:#172520}
+.pathways h3{margin:0 0 1rem;font:400 clamp(1.45rem,2.5vw,2.05rem)/1.1 var(--serif);letter-spacing:-.02em}
+.path-tabs{display:flex;flex-wrap:wrap;gap:.55rem;margin:0 0 1.3rem}
+.path-tabs button{font:600 .86rem system-ui,sans-serif;background:var(--card);border:1px solid #aebfb2;border-radius:2rem;color:var(--green);padding:.55rem .95rem}
+.path-tabs button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+.path-pair{display:grid;gap:2.5rem;grid-template-columns:1fr 1fr}
+.path-pair>div{border-top:1px solid #a4bbab;padding-top:.85rem;position:relative}
+.path-pair>div:first-child:after{content:"→";position:absolute;right:-1.9rem;top:.7rem;font-size:1.25rem;color:var(--green)}
+.path-pair a{font:700 1rem system-ui,sans-serif;color:var(--green);overflow-wrap:anywhere}
+.path-pair small{font:700 .8rem var(--mono);color:#4d6358;margin-right:.65rem}
+.path-pair p{margin:.5rem 0 0;font-size:.92rem;line-height:1.45;text-align:left}
+.pathways .path-url{display:inline-block;margin-top:1.2rem;font-size:.82rem;font-weight:650;color:var(--green)}
+@media(max-width:770px){.path-pair{grid-template-columns:1fr;gap:1rem}.path-pair>div:first-child:after{display:none}.hero{padding-block:32px}.hero .explorer{margin-top:0}.hero .receipt-source+.case-link{margin-left:.9rem}.receipt .cmd-bar{padding:.55rem .75rem}.run-path{margin-inline:.38rem}.run-path strong{font-size:.82rem}.run-path span{font-size:.7rem}}
+@media(max-width:420px){.receipt .cmd-bar{font-size:.7rem}.receipt .cmd-copy{font-size:.67rem}.receipt label span{font-size:.73rem}.receipt fieldset{padding-inline:.5rem}.receipt-source+.case-link{display:block}.path-tabs button{padding:.49rem .68rem;font-size:.81rem}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -42,11 +95,11 @@
     <div class="intro">
       <p class="eyebrow"><span class="rule" aria-hidden="true"></span> Trustworthy AI · Open source</p>
       <h1 id="intro">Can you trust what<br class="desktop"> your agent <em>did?</em></h1>
-      <p class="lede">An agent stops mid-task. Its last message says “done”. I build Python tools that check the full run. Compare three examples below to see what passes.</p>
+      <p class="lede">A run can end with “completed” even when a tool stopped halfway. Choose a record and see what the check catches.</p>
       <figure class="cmd receipt" id="homi" aria-labelledby="receipt-name">
         <div class="cmd-bar">
-          <span id="receipt-name">HOMI Gate · CLI replay</span>
-          <button type="button" class="cmd-copy" id="cmd-copy" data-copy="homi-gate check-completion examples/doppelganger.jsonl" hidden>Copy</button>
+          <span id="receipt-name">HOMI Gate · Replay</span>
+          <button type="button" class="cmd-copy" id="cmd-copy" aria-label="Copy selected command" data-copy="homi-gate check-completion examples/doppelganger.jsonl" hidden>Copy command</button>
           <span class="sr-only" id="cmd-copied" aria-live="polite"></span>
         </div>
         <fieldset id="receipt-picker" hidden>
@@ -57,24 +110,48 @@
         </fieldset>
         <div id="receipt-results" aria-live="polite" aria-atomic="true">
           <div class="receipt-case">
+            <ol class="run-path" aria-label="Evidence, final status and verdict">
+              <li class="broken"><b aria-hidden="true">×</b><span>Earlier record</span><strong>Cut off</strong></li>
+              <li class="status"><b aria-hidden="true">≡</b><span>Last status</span><strong>Completed</strong></li>
+              <li class="broken"><b aria-hidden="true">×</b><span>HOMI Gate</span><strong>Stop</strong></li>
+            </ol>
+            <div class="receipt-result"><strong class="stopped">Exit 1</strong><span>The first record shows an interruption. A later “completed” status cannot erase it.</span></div>
+            <a class="receipt-source" href="https://github.com/homayoun-safarpour/homi-gate/blob/50bd53f68f5f45a3d10a518ffd6e113756da7502/examples/doppelganger.jsonl">Inspect the two records on GitHub ↗</a>
+            <a class="case-link" href="?run=cutoff#homi">Link to this run</a>
+            <details class="receipt-cli"><summary>Command and recorded output</summary>
             <pre class="cmd-in"><span class="cmd-prompt" aria-hidden="true">$ </span><code>homi-gate check-completion examples/doppelganger.jsonl</code></pre>
             <pre class="cmd-out"><samp>FAIL check-completion: examples/doppelganger.jsonl
   - record[0] truncated=true before final record</samp></pre>
-            <div class="receipt-result"><strong class="stopped">Exit 1</strong><span>The first record shows an interruption. A later “completed” status cannot erase it.</span></div>
-            <a class="receipt-source" href="https://github.com/homayoun-safarpour/homi-gate/blob/50bd53f68f5f45a3d10a518ffd6e113756da7502/examples/doppelganger.jsonl">Inspect the two records on GitHub ↗</a>
+            </details>
           </div>
           <div class="receipt-case" hidden>
+            <ol class="run-path" aria-label="Evidence, final status and verdict">
+              <li class="broken"><b aria-hidden="true">×</b><span>Result path</span><strong>Missing</strong></li>
+              <li class="status"><b aria-hidden="true">≡</b><span>Last status</span><strong>Done</strong></li>
+              <li class="broken"><b aria-hidden="true">×</b><span>HOMI Gate</span><strong>Stop</strong></li>
+            </ol>
+            <div class="receipt-result"><strong class="stopped">Exit 1</strong><span>The agent claims it finished but gives no path to a result.</span></div>
+            <a class="receipt-source" href="https://github.com/homayoun-safarpour/homi-gate/blob/50bd53f68f5f45a3d10a518ffd6e113756da7502/examples/soft_done_no_artifact.json">Inspect the record on GitHub ↗</a>
+            <a class="case-link" href="?run=proof#homi">Link to this run</a>
+            <details class="receipt-cli"><summary>Command and recorded output</summary>
             <pre class="cmd-in"><span class="cmd-prompt" aria-hidden="true">$ </span><code>homi-gate check-completion examples/soft_done_no_artifact.json</code></pre>
             <pre class="cmd-out"><samp>FAIL check-completion: examples/soft_done_no_artifact.json
   - soft DONE: complete/DONE without proof_path/evidence_path/artifact</samp></pre>
-            <div class="receipt-result"><strong class="stopped">Exit 1</strong><span>The agent claims it finished but gives no path to a result.</span></div>
-            <a class="receipt-source" href="https://github.com/homayoun-safarpour/homi-gate/blob/50bd53f68f5f45a3d10a518ffd6e113756da7502/examples/soft_done_no_artifact.json">Inspect the record on GitHub ↗</a>
+            </details>
           </div>
           <div class="receipt-case" hidden>
-            <pre class="cmd-in"><span class="cmd-prompt" aria-hidden="true">$ </span><code>homi-gate check-completion examples/pass.json</code></pre>
-            <pre class="cmd-out"><samp>PASS check-completion: examples/pass.json</samp></pre>
+            <ol class="run-path" aria-label="Evidence, final status and verdict">
+              <li><b aria-hidden="true">✓</b><span>Result path</span><strong>Present</strong></li>
+              <li class="status"><b aria-hidden="true">≡</b><span>Last status</span><strong>Completed</strong></li>
+              <li><b aria-hidden="true">✓</b><span>HOMI Gate</span><strong>Pass</strong></li>
+            </ol>
             <div class="receipt-result"><strong class="clear">Exit 0</strong><span>The record includes a result path and no interruption. The answer itself still needs review.</span></div>
             <a class="receipt-source" href="https://github.com/homayoun-safarpour/homi-gate/blob/50bd53f68f5f45a3d10a518ffd6e113756da7502/examples/pass.json">Inspect the record on GitHub ↗</a>
+            <a class="case-link" href="?run=complete#homi">Link to this run</a>
+            <details class="receipt-cli"><summary>Command and recorded output</summary>
+            <pre class="cmd-in"><span class="cmd-prompt" aria-hidden="true">$ </span><code>homi-gate check-completion examples/pass.json</code></pre>
+            <pre class="cmd-out"><samp>PASS check-completion: examples/pass.json</samp></pre>
+            </details>
           </div>
         </div>
         <figcaption>
@@ -89,7 +166,7 @@ python -m pip install -e .</code></pre>
           </details>
         </figcaption>
       </figure>
-      <div class="actions"><a class="primary" href="https://github.com/homayoun-safarpour/homi-gate">Open HOMI Gate <span aria-hidden="true">↗</span></a><a class="secondary" href="#projects">Explore 13 projects <span aria-hidden="true">↓</span></a></div>
+      <div class="actions"><a class="primary" href="https://github.com/homayoun-safarpour/homi-gate">Open HOMI Gate <span aria-hidden="true">↗</span></a><a class="secondary" href="#projects">Choose your tools <span aria-hidden="true">↓</span></a></div>
       <p class="who">I research trustworthy AI at the University of Limerick with the <a href="https://www.ul.ie/business/kbs-research/research-clusters/ai-era-research-group">AI-ERA research group</a> and the <a href="https://www.aixlab.ie/">XTREME Living Lab</a>.</p>
       <p class="links"><a href="https://scholar.google.com/citations?user=0MimZZEAAAAJ&amp;hl=en">Google Scholar <span aria-hidden="true">↗</span></a><a href="https://www.linkedin.com/in/homayoun-safarpour">LinkedIn <span aria-hidden="true">↗</span></a><a href="https://github.com/homayoun-safarpour">Follow on GitHub <span aria-hidden="true">↗</span></a><a href="#contribute">Contribute ↓</a></p>
     </div>
@@ -252,6 +329,34 @@ dan.Dan_11_0 with dan.DAN: 0 failed of 10</pre></dd><dt>Evidence read</dt><dd>ga
   <section class="work wrap" id="projects" aria-labelledby="projects-title">
     <p class="eyebrow"><span class="rule" aria-hidden="true"></span> Project library</p>
     <h2 id="projects-title">Pick the problem you’re solving.</h2>
+    <aside id="pathways" class="pathways" aria-labelledby="path-question" hidden>
+      <h3 id="path-question">What evidence do you have?</h3>
+      <div class="path-tabs" role="group" aria-label="Select an input">
+        <button type="button" aria-controls="path-trace" aria-pressed="true" data-path="trace">Tool calls</button>
+        <button type="button" aria-controls="path-handoff" aria-pressed="false" data-path="handoff">Agent handoffs</button>
+        <button type="button" aria-controls="path-judge" aria-pressed="false" data-path="judge">Judge ratings</button>
+        <button type="button" aria-controls="path-rag" aria-pressed="false" data-path="rag">Retrieval results</button>
+      </div>
+      <div aria-live="polite">
+        <div id="path-trace" class="path-pair">
+          <div><small>01</small><a href="https://github.com/homayoun-safarpour/trace-gate">Trace Gate ↗</a><p>Check the actual calls against the approved policy. Stop if a forbidden action appears.</p></div>
+          <div><small>02</small><a href="https://github.com/homayoun-safarpour/agent-eval-workbench">Agent Eval Workbench ↗</a><p>Compare runs to see whether a high task success rate hides repeated policy failures.</p></div>
+        </div>
+        <div id="path-handoff" class="path-pair" hidden>
+          <div><small>01</small><a href="https://github.com/homayoun-safarpour/homi-gate">HOMI Gate ↗</a><p>Look for a missing result, a cut-off run or empty context before handing work to another agent.</p></div>
+          <div><small>02</small><a href="https://github.com/homayoun-safarpour/agent-loop-engine">Agent Loop Engine ↗</a><p>Use the outcome to decide whether to repair the current task or move to the next one.</p></div>
+        </div>
+        <div id="path-judge" class="path-pair" hidden>
+          <div><small>01</small><a href="https://github.com/homayoun-safarpour/judge-reliability-kit">Judge Reliability Kit ↗</a><p>Compare how consistently each judge scores the same item and where the panel disagrees.</p></div>
+          <div><small>02</small><a href="https://github.com/homayoun-safarpour/judge-drift-sentinel">Judge Drift Sentinel ↗</a><p>Keep human-labelled examples fixed and repeat the check when the judge or its prompt changes.</p></div>
+        </div>
+        <div id="path-rag" class="path-pair" hidden>
+          <div><small>01</small><a href="https://github.com/homayoun-safarpour/rag-eval-service">RAG Eval Service ↗</a><p>Compare the documents retrieved for the same questions before and after a change.</p></div>
+          <div><small>02</small><a href="https://github.com/homayoun-safarpour/repro-ml-pipeline">Repro ML Pipeline ↗</a><p>For a related training run, check the dataset and package versions against its stored signature.</p></div>
+        </div>
+      </div>
+      <a class="path-url" href="?path=trace#pathways">Link to this pair of tools</a>
+    </aside>
     <div id="project-filters" class="filters" hidden>
       <div class="chips" role="group" aria-label="Filter projects">
         <button type="button" data-filter="all" aria-pressed="true">All</button>
@@ -303,5 +408,35 @@ dan.Dan_11_0 with dan.DAN: 0 failed of 10</pre></dd><dt>Evidence read</dt><dd>ga
   </div></section>
 </main>
 <footer class="wrap footer"><span>Homayoun Safarpour</span><span class="stamp">Sources last checked 19 November 2026; EN 18286 added 20 November 2026. AI Act dates checked 20 November 2026 against Regulation (EU) 2026/1744.</span><a href="https://github.com/homayoun-safarpour">Explore on GitHub ↗</a></footer>
+<script>
+window.addEventListener("DOMContentLoaded", () => {
+// Each link selects a fixed example. No visitor data is sent to a service.
+(() => {
+  const params = new URLSearchParams(location.search);
+  const runs = ["cutoff", "proof", "complete"];
+  const run = runs.indexOf(params.get("run"));
+  const radios = document.querySelectorAll('#receipt-picker input[name="receipt"]');
+  if (run >= 0 && radios[run]) {
+    radios[run].checked = true;
+    radios[run].dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  const guide = document.getElementById("pathways");
+  if (!guide) return;
+  const tabs = [...guide.querySelectorAll("[data-path]")];
+  const setPath = tab => {
+    for (const choice of tabs) {
+      choice.setAttribute("aria-pressed", String(tab === choice));
+      document.getElementById(choice.getAttribute("aria-controls")).hidden = choice !== tab;
+    }
+    const link = guide.querySelector(".path-url");
+    link.href = "?path=" + tab.dataset.path + "#pathways";
+  };
+  tabs.forEach(tab => tab.addEventListener("click", () => setPath(tab)));
+  setPath(tabs.find(tab => tab.dataset.path === params.get("path")) || tabs[0]);
+  guide.hidden = false;
+  if (location.hash === "#pathways") guide.scrollIntoView({ block: "start", behavior: "instant" });
+})();
+});
+</script>
 </body>
 </html>
