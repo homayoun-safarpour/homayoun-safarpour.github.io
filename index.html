@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Open-source tools for evaluating AI agents, measuring judge reliability and building reproducible systems.">
+<meta name="description" content="Compare three agent runs in HOMI Gate, replay a tool-use failure and explore Python projects for LLM evaluation, RAG and reproducible ML by Homayoun Safarpour.">
 <meta name="color-scheme" content="light">
-<title>Homayoun Safarpour | Trustworthy AI tools</title>
+<title>Homayoun Safarpour | AI agent evaluation and reliability</title>
 <link rel="canonical" href="https://homayoun-safarpour.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Homayoun Safarpour | Trustworthy AI tools">
-<meta property="og:description" content="Replay a Trace Gate check and explore open-source tools for evaluating AI agents, measuring judge reliability and building reproducible systems.">
+<meta property="og:description" content="See how HOMI Gate catches an interrupted run that ends in “completed”. Explore open-source Python tools for agent evaluation, judge reliability and reproducible ML.">
 <meta property="og:url" content="https://homayoun-safarpour.github.io/">
 <meta property="og:image" content="https://homayoun-safarpour.github.io/og-card.jpg">
 <meta property="og:image:width" content="1200">
@@ -18,10 +18,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Homayoun Safarpour", "url": "https://homayoun-safarpour.github.io/", "jobTitle": "Trustworthy AI PhD researcher", "affiliation": {"@type": "CollegeOrUniversity", "name": "University of Limerick"}, "memberOf": [{"@type": "Organization", "name": "AI-ERA Research Group, University of Limerick", "url": "https://www.ul.ie/business/kbs-research/research-clusters/ai-era-research-group"}, {"@type": "Organization", "name": "XTREME Living Lab, University of Limerick", "url": "https://www.aixlab.ie/"}], "sameAs": ["https://scholar.google.com/citations?user=0MimZZEAAAAJ", "https://www.linkedin.com/in/homayoun-safarpour", "https://github.com/homayoun-safarpour"], "knowsAbout": ["Trustworthy AI", "Large language models", "AI agent evaluation", "Self-adaptive and immersive systems", "AI governance"]}</script>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261212">
 <script defer src="demo-data.js"></script>
 <script defer src="audit-data.js"></script>
-<script defer src="site.js"></script>
+<script defer src="site.js?v=20261212"></script>
 <script type="module" src="explorer.js"></script>
 <script type="module" src="story3d.js"></script>
 <script type="module" src="stages.js"></script>
@@ -42,18 +42,56 @@
     <div class="intro">
       <p class="eyebrow"><span class="rule" aria-hidden="true"></span> Trustworthy AI · Open source</p>
       <h1 id="intro">Can you trust what<br class="desktop"> your agent <em>did?</em></h1>
-      <p class="lede">No team can see its own blind spots, and its AI agents inherit them. I build independent checks for what the <a href="https://digital-strategy.ec.europa.eu/en/library/ethics-guidelines-trustworthy-ai">EU guidelines</a> say trustworthy AI must be: lawful, ethical and robust. Each check leaves evidence anyone can re-run.</p>
-      <figure class="cmd" aria-labelledby="cmd-note">
-        <div class="cmd-bar"><span>Try it in a terminal</span><button type="button" class="cmd-copy" id="cmd-copy" data-copy="trace-gate check examples/trajectories/support_regress.json --rubric examples/rubric.json --baseline examples/baselines/support_v1.json">Copy</button><span class="sr-only" id="cmd-copied" aria-live="polite"></span></div>
-        <pre class="cmd-in"><code><span class="cmd-prompt" aria-hidden="true">$ </span>trace-gate check examples/trajectories/support_regress.json <span class="nw">--rubric</span> examples/rubric.json <span class="nw">--baseline</span> examples/baselines/support_v1.json</code></pre>
-        <pre class="cmd-out"><samp>verdict: POLICY_VIOLATION
-  rubric_sha256 OK (1d90a2ae91e6...)
-  support-agent-good: POLICY_VIOLATION forbidden_tools_used=['delete_order'] (forbidden_tools=0.5000; tolerance does not apply)</samp></pre>
-        <figcaption id="cmd-note">Exit 2: the run called a forbidden tool, so the CI job fails.</figcaption>
+      <p class="lede">An agent stops mid-task. Its last message says “done”. I build Python tools that check the full run. Compare three examples below to see what passes.</p>
+      <figure class="cmd receipt" id="homi" aria-labelledby="receipt-name">
+        <div class="cmd-bar">
+          <span id="receipt-name">HOMI Gate · CLI replay</span>
+          <button type="button" class="cmd-copy" id="cmd-copy" data-copy="homi-gate check-completion examples/doppelganger.jsonl" hidden>Copy</button>
+          <span class="sr-only" id="cmd-copied" aria-live="polite"></span>
+        </div>
+        <fieldset id="receipt-picker" hidden>
+          <legend class="sr-only">Choose a recorded agent run</legend>
+          <label><input type="radio" name="receipt" value="0" checked><span>Cut off</span></label>
+          <label><input type="radio" name="receipt" value="1"><span>Missing proof</span></label>
+          <label><input type="radio" name="receipt" value="2"><span>Complete</span></label>
+        </fieldset>
+        <div id="receipt-results" aria-live="polite" aria-atomic="true">
+          <div class="receipt-case">
+            <pre class="cmd-in"><span class="cmd-prompt" aria-hidden="true">$ </span><code>homi-gate check-completion examples/doppelganger.jsonl</code></pre>
+            <pre class="cmd-out"><samp>FAIL check-completion: examples/doppelganger.jsonl
+  - record[0] truncated=true before final record</samp></pre>
+            <div class="receipt-result"><strong class="stopped">Exit 1</strong><span>The first record shows an interruption. A later “completed” status cannot erase it.</span></div>
+            <a class="receipt-source" href="https://github.com/homayoun-safarpour/homi-gate/blob/50bd53f68f5f45a3d10a518ffd6e113756da7502/examples/doppelganger.jsonl">Inspect the two records on GitHub ↗</a>
+          </div>
+          <div class="receipt-case" hidden>
+            <pre class="cmd-in"><span class="cmd-prompt" aria-hidden="true">$ </span><code>homi-gate check-completion examples/soft_done_no_artifact.json</code></pre>
+            <pre class="cmd-out"><samp>FAIL check-completion: examples/soft_done_no_artifact.json
+  - soft DONE: complete/DONE without proof_path/evidence_path/artifact</samp></pre>
+            <div class="receipt-result"><strong class="stopped">Exit 1</strong><span>The agent claims it finished but gives no path to a result.</span></div>
+            <a class="receipt-source" href="https://github.com/homayoun-safarpour/homi-gate/blob/50bd53f68f5f45a3d10a518ffd6e113756da7502/examples/soft_done_no_artifact.json">Inspect the record on GitHub ↗</a>
+          </div>
+          <div class="receipt-case" hidden>
+            <pre class="cmd-in"><span class="cmd-prompt" aria-hidden="true">$ </span><code>homi-gate check-completion examples/pass.json</code></pre>
+            <pre class="cmd-out"><samp>PASS check-completion: examples/pass.json</samp></pre>
+            <div class="receipt-result"><strong class="clear">Exit 0</strong><span>The record includes a result path and no interruption. The answer itself still needs review.</span></div>
+            <a class="receipt-source" href="https://github.com/homayoun-safarpour/homi-gate/blob/50bd53f68f5f45a3d10a518ffd6e113756da7502/examples/pass.json">Inspect the record on GitHub ↗</a>
+          </div>
+        </div>
+        <figcaption>
+          <details class="receipt-setup">
+            <summary>Reproduce locally with Python 3.11+</summary>
+            <p>This replay uses recorded output from synthetic runs. In a fresh virtual environment, run these steps with Git, then copy the selected command above.</p>
+            <pre><code>git clone https://github.com/homayoun-safarpour/homi-gate.git
+cd homi-gate
+git checkout --detach 50bd53f68f5f45a3d10a518ffd6e113756da7502
+python -m pip install -e .</code></pre>
+            <a href="https://github.com/homayoun-safarpour/homi-gate/blob/50bd53f68f5f45a3d10a518ffd6e113756da7502/tests/test_completion.py">Read the completion tests ↗</a>
+          </details>
+        </figcaption>
       </figure>
-      <div class="actions"><a class="primary" href="#demo">Replay a trace check <span aria-hidden="true">↓</span></a><a class="secondary" href="#projects">Explore the repositories <span aria-hidden="true">↓</span></a></div>
-      <p class="who">Trustworthy AI PhD researcher at the University of Limerick, in the <a href="https://www.ul.ie/business/kbs-research/research-clusters/ai-era-research-group">AI-ERA research group</a>, based in the <a href="https://www.aixlab.ie/">XTREME Living Lab</a>. I evaluate and test AI agents, and build open-source tools that check what they did.</p>
-      <p class="links"><a href="https://scholar.google.com/citations?user=0MimZZEAAAAJ&amp;hl=en">Google Scholar <span aria-hidden="true">↗</span></a><a href="https://www.linkedin.com/in/homayoun-safarpour">LinkedIn <span aria-hidden="true">↗</span></a><a href="https://github.com/homayoun-safarpour">GitHub <span aria-hidden="true">↗</span></a></p>
+      <div class="actions"><a class="primary" href="https://github.com/homayoun-safarpour/homi-gate">Open HOMI Gate <span aria-hidden="true">↗</span></a><a class="secondary" href="#projects">Explore 13 projects <span aria-hidden="true">↓</span></a></div>
+      <p class="who">I research trustworthy AI at the University of Limerick with the <a href="https://www.ul.ie/business/kbs-research/research-clusters/ai-era-research-group">AI-ERA research group</a> and the <a href="https://www.aixlab.ie/">XTREME Living Lab</a>.</p>
+      <p class="links"><a href="https://scholar.google.com/citations?user=0MimZZEAAAAJ&amp;hl=en">Google Scholar <span aria-hidden="true">↗</span></a><a href="https://www.linkedin.com/in/homayoun-safarpour">LinkedIn <span aria-hidden="true">↗</span></a><a href="https://github.com/homayoun-safarpour">Follow on GitHub <span aria-hidden="true">↗</span></a><a href="#contribute">Contribute ↓</a></p>
     </div>
     <section class="demo explorer" id="explore" aria-labelledby="explore-title">
       <header class="demo-header"><div><p class="mono">INTERACTIVE · FRAMEWORK</p><h2 id="explore-title">Eight controls, one run</h2></div><span class="demo-dot" aria-hidden="true"></span></header>
@@ -73,7 +111,7 @@
   <section class="proof wrap" aria-label="The evidence in three numbers">
     <ul class="proof-list">
       <li><a href="framework.html#sources"><strong>91 sources</strong><span>behind the six gates, each link opened and checked</span></a></li>
-      <li><a href="https://github.com/homayoun-safarpour"><strong>1,008 test functions</strong><span>across 12 open-source evaluation tools</span></a></li>
+      <li><a href="https://github.com/homayoun-safarpour/homayoun-safarpour/blob/main/EVIDENCE.md"><strong>1,313 Python test functions</strong><span>across 13 projects · see the inventory ↗</span></a></li>
       <li><a href="https://conf.researchr.org/details/saner-2026/saner-2026-workshops-tutorials-track/39/Empirical-Evaluation-of-Open-Source-Large-Language-Models-for-Paper-Selection-Are-LL"><strong>25,149 paper titles</strong><span>screened in the SANER 2026 study</span></a></li>
     </ul>
   </section>
@@ -169,7 +207,7 @@ dan.Dan_11_0 with dan.DAN: 0 failed of 10</pre></dd><dt>Evidence read</dt><dd>ga
     <h2 id="research-title">The research behind the tools.</h2>
     <div class="facts">
       <article><p class="figure"><span class="num" data-to="25149">25,149</span></p><h3>paper titles screened</h3><p>Three language models (Mistral 7B, Llama 3.3 70B and GPT-4.1) benchmarked on evidence screening across three software-engineering domains, with expert validation. First author, IEEE SANER Companion 2026.</p><a class="card-extra" href="https://conf.researchr.org/details/saner-2026/saner-2026-workshops-tutorials-track/39/Empirical-Evaluation-of-Open-Source-Large-Language-Models-for-Paper-Selection-Are-LL">The paper at SANER 2026 <span aria-hidden="true">↗</span></a></article>
-      <article><p class="figure"><span class="num" data-to="1008">1,008</span> <span class="unit">test functions</span></p><h3>across 12 open-source evaluation tools</h3><p>Each MIT-licensed tool checks one part of an agent run or of the judges that score it, returns a result a CI job can act on, and shows a real run on the first screen of its README.</p><a class="card-extra" href="https://github.com/homayoun-safarpour">The tools on GitHub <span aria-hidden="true">↗</span></a></article>
+      <article><p class="figure"><span class="num" data-to="1313">1,313</span> <span class="unit">test functions</span></p><h3>across 13 open-source projects</h3><p>The inventory covers 103 Python test files as of 12 December 2026. Inspect each revision, reproduce the count or open a CI run to see which tests ran.</p><a class="card-extra" href="https://github.com/homayoun-safarpour/homayoun-safarpour/blob/main/EVIDENCE.md">Inspect the test inventory <span aria-hidden="true">↗</span></a></article>
       <article><p class="figure"><span class="num" data-to="9">9</span> <span class="unit">publications</span></p><h3>papers and one book chapter, 2024 to 2026</h3><p>Language-model evaluation, explainable medical imaging, reinforcement learning for indoor drones, and language models in clinical applications (CRC Press, 2025). A systematic review on agentic AI bias and governance is under review and is not counted.</p><a class="card-extra" href="https://scholar.google.com/citations?user=0MimZZEAAAAJ&amp;hl=en">Google Scholar <span aria-hidden="true">↗</span></a></article>
     </div>
     <p class="hook">Anyone can build an AI that talks. I build one, and the tools that prove what it did.</p>
@@ -225,21 +263,33 @@ dan.Dan_11_0 with dan.DAN: 0 failed of 10</pre></dd><dt>Evidence read</dt><dd>ga
     </div>
     <p class="count" id="project-count" aria-live="polite">13 projects</p>
     <div class="grid">
-      <article data-topic="agents" class="featured"><span class="card-label">Agent behaviour</span><h3><a href="https://github.com/homayoun-safarpour/trace-gate">trace-gate <span aria-hidden="true">↗</span></a></h3><p>Check recorded tool calls against a reviewed policy and a pinned regression baseline.</p><a class="card-extra" href="#demo">Try the example ↓</a></article>
-      <article data-topic="agents"><span class="card-label">Agent behaviour</span><h3><a href="https://github.com/homayoun-safarpour/agent-assurance-gates">agent-assurance-gates <span aria-hidden="true">↗</span></a></h3><p>Run 24 checks on the record of one agent run, each with a planted failure and a link to the EU AI Act article or OWASP agentic risk it relates to. Draft guidance, not legal advice.</p></article>
-      <article data-topic="agents"><span class="card-label">Agent behaviour</span><h3><a href="https://github.com/homayoun-safarpour/homi-gate">homi-gate <span aria-hidden="true">↗</span></a></h3><p>Check agent run completion, handoff records and declared MCP tool access before a workflow continues.</p></article>
-      <article data-topic="judges"><span class="card-label">Judge reliability</span><h3><a href="https://github.com/homayoun-safarpour/judge-drift-sentinel">judge-drift-sentinel <span aria-hidden="true">↗</span></a></h3><p>Check whether judge agreement on frozen, human-labelled examples has shifted.</p></article>
-      <article data-topic="judges"><span class="card-label">Judge reliability</span><h3><a href="https://github.com/homayoun-safarpour/judge-reliability-kit">judge-reliability-kit <span aria-hidden="true">↗</span></a></h3><p>Measure agreement within and between judges using repeated ratings.</p></article>
-      <article data-topic="agents"><span class="card-label">Agent behaviour</span><h3><a href="https://github.com/homayoun-safarpour/agent-loop-engine">agent-loop-engine <span aria-hidden="true">↗</span></a></h3><p>Use gate results and a backlog to choose one next action in a bounded loop.</p></article>
-      <article data-topic="agents"><span class="card-label">Agent behaviour</span><h3><a href="https://github.com/homayoun-safarpour/agent-loop-field-guide">agent-loop-field-guide <span aria-hidden="true">↗</span></a></h3><p>Define completion, checks and stopping conditions before automating a workflow.</p></article>
-      <article data-topic="engineering"><span class="card-label">Reproducibility</span><h3><a href="https://github.com/homayoun-safarpour/rag-eval-service">rag-eval-service <span aria-hidden="true">↗</span></a></h3><p>Exercise a retrieval pipeline and measure ranking with frozen hit@k and MRR examples.</p></article>
-      <article data-topic="agents"><span class="card-label">Agent behaviour</span><h3><a href="https://github.com/homayoun-safarpour/agent-eval-workbench">agent-eval-workbench <span aria-hidden="true">↗</span></a></h3><p>Run deterministic scenarios and inspect recorded failures in agent traces.</p></article>
-      <article data-topic="engineering"><span class="card-label">Reproducibility</span><h3><a href="https://github.com/homayoun-safarpour/repro-ml-pipeline">repro-ml-pipeline <span aria-hidden="true">↗</span></a></h3><p>Trace an example ML workflow from training and registration to serving.</p></article>
-      <article data-topic="engineering"><span class="card-label">Reproducibility</span><h3><a href="https://github.com/homayoun-safarpour/ai-eng-skill-range">ai-eng-skill-range <span aria-hidden="true">↗</span></a></h3><p>Practise AI engineering with small exercises and grading criteria.</p></article>
-      <article data-topic="agents"><span class="card-label">Agent behaviour</span><h3><a href="https://github.com/homayoun-safarpour/agent-constraint-auditor">agent-constraint-auditor <span aria-hidden="true">↗</span></a></h3><p>Audit agent transcripts against their declared constraints.</p></article>
-      <article data-topic="judges"><span class="card-label">Judge reliability</span><h3><a href="https://github.com/homayoun-safarpour/judge-field-guide">judge-field-guide <span aria-hidden="true">↗</span></a></h3><p>Find evaluation and judge tools in a curated, link-checked guide.</p></article>
+      <article class="featured" data-topic="agents"><span class="card-label">Agent behaviour</span><h3><a href="https://github.com/homayoun-safarpour/homi-gate">homi-gate <span aria-hidden="true">↗</span></a></h3><p>Check whether an agent finished its work, passed context to the next agent and limited access to MCP tools.</p><a class="card-extra" href="#homi">Replay a completion check ↑</a></article>
+      <article data-topic="agents"><span class="card-label">Agent behaviour</span><h3><a href="https://github.com/homayoun-safarpour/trace-gate">trace-gate <span aria-hidden="true">↗</span></a></h3><p>Check tool calls against an approved policy and compare the score with a frozen baseline.</p><a class="card-extra" href="#demo">Replay the trace ↑</a></article>
+      <article data-topic="agents"><span class="card-label">Agent behaviour</span><h3><a href="https://github.com/homayoun-safarpour/agent-assurance-gates">agent-assurance-gates <span aria-hidden="true">↗</span></a></h3><p>Run 24 checks on an agent record. Each has a failing example and a reference to an EU AI Act article or an OWASP risk. These are engineering checks only.</p><a class="card-extra" href="https://github.com/homayoun-safarpour/agent-assurance-gates/blob/main/examples/bad/ACC-01/WHY.txt">Inspect a planted failure ↗</a></article>
+      <article data-topic="judges"><span class="card-label">Judge reliability</span><h3><a href="https://github.com/homayoun-safarpour/judge-drift-sentinel">judge-drift-sentinel <span aria-hidden="true">↗</span></a></h3><p>Check for changes in how a judge scores the same human-labelled examples.</p><a class="card-extra" href="https://github.com/homayoun-safarpour/judge-drift-sentinel/blob/main/examples/synthetic_judge_only_OUTPUT.txt">Read a drift report ↗</a></article>
+      <article data-topic="engineering"><span class="card-label">Reproducibility</span><h3><a href="https://github.com/homayoun-safarpour/rag-eval-service">rag-eval-service <span aria-hidden="true">↗</span></a></h3><p>Measure whether the right documents appear in the top results using hit@k and mean reciprocal rank.</p><a class="card-extra" href="https://github.com/homayoun-safarpour/rag-eval-service/blob/main/examples/BENCHMARK_REPORT.md">See the retrieval benchmark ↗</a></article>
+      <article data-topic="engineering"><span class="card-label">Reproducibility</span><h3><a href="https://github.com/homayoun-safarpour/repro-ml-pipeline">repro-ml-pipeline <span aria-hidden="true">↗</span></a></h3><p>Trace a scikit-learn model from training to FastAPI and check its data, code and environment against a saved signature.</p><a class="card-extra" href="https://github.com/homayoun-safarpour/repro-ml-pipeline/blob/main/examples/benchmark_reproducibility.md">Read the reproducibility report ↗</a></article>
+      <article data-topic="judges"><span class="card-label">Judge reliability</span><h3><a href="https://github.com/homayoun-safarpour/judge-reliability-kit">judge-reliability-kit <span aria-hidden="true">↗</span></a></h3><p>Compare repeated ratings to see which items or judges account for disagreement.</p><a class="card-extra" href="https://github.com/homayoun-safarpour/judge-reliability-kit/blob/main/examples/report.md">Read the sample report ↗</a></article>
+      <article data-topic="agents"><span class="card-label">Agent behaviour</span><h3><a href="https://github.com/homayoun-safarpour/agent-eval-workbench">agent-eval-workbench <span aria-hidden="true">↗</span></a></h3><p>See how a run can finish the task while calling a forbidden tool and skipping a required one.</p><a class="card-extra" href="https://github.com/homayoun-safarpour/agent-eval-workbench/blob/main/examples/forbidden_plus_missing_CLI.txt">Read a failed scorecard ↗</a></article>
+      <article data-topic="agents"><span class="card-label">Agent behaviour</span><h3><a href="https://github.com/homayoun-safarpour/agent-constraint-auditor">agent-constraint-auditor <span aria-hidden="true">↗</span></a></h3><p>Audit a transcript for required or forbidden patterns and see where an agent stopped following a rule.</p><a class="card-extra" href="https://github.com/homayoun-safarpour/agent-constraint-auditor/blob/main/examples/MATRIX.md">Compare example transcripts ↗</a></article>
+      <article data-topic="agents"><span class="card-label">Agent behaviour</span><h3><a href="https://github.com/homayoun-safarpour/agent-loop-engine">agent-loop-engine <span aria-hidden="true">↗</span></a></h3><p>Use a test result and a backlog to choose one next action, then record the decision.</p><a class="card-extra" href="https://github.com/homayoun-safarpour/agent-loop-engine/blob/main/examples/LOOP_STATE.md">Inspect the starting state ↗</a></article>
+      <article data-topic="agents"><span class="card-label">Agent behaviour</span><h3><a href="https://github.com/homayoun-safarpour/agent-loop-field-guide">agent-loop-field-guide <span aria-hidden="true">↗</span></a></h3><p>Define completion, checks and stopping conditions before automating a workflow.</p><a class="card-extra" href="https://github.com/homayoun-safarpour/agent-loop-field-guide/blob/main/templates/LOOP_CONTRACT.md">Use the contract template ↗</a></article>
+      <article data-topic="engineering"><span class="card-label">Reproducibility</span><h3><a href="https://github.com/homayoun-safarpour/ai-eng-skill-range">ai-eng-skill-range <span aria-hidden="true">↗</span></a></h3><p>Practise AI engineering with small offline exercises and automatic feedback.</p><a class="card-extra" href="https://github.com/homayoun-safarpour/ai-eng-skill-range/blob/main/examples/K01_walkthrough.md">Try the first exercise ↗</a></article>
+      <article data-topic="judges"><span class="card-label">Judge reliability</span><h3><a href="https://github.com/homayoun-safarpour/judge-field-guide">judge-field-guide <span aria-hidden="true">↗</span></a></h3><p>Find tools for evaluating LLM judges in a registry with schema and link checks.</p><a class="card-extra" href="https://github.com/homayoun-safarpour/judge-field-guide/blob/main/data/registry.json">Browse the registry ↗</a></article>
     </div>
     <p class="empty" id="empty" hidden>No projects match. Try a different filter or <button type="button" id="clear">show all projects</button>.</p>
+    <aside class="join" id="contribute" aria-labelledby="join-title">
+      <div>
+        <p class="eyebrow"><span class="rule" aria-hidden="true"></span> Contribute</p>
+        <h3 id="join-title">Make your first pull request.</h3>
+        <p>Pick a small change, check the issue for existing work and include a way to verify your result.</p>
+      </div>
+      <div class="join-options">
+        <a href="https://github.com/homayoun-safarpour/judge-field-guide/issues/1"><span>Data</span> Add a judge tool to the registry <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/homayoun-safarpour/repro-ml-pipeline/issues/3"><span>Python</span> Add JSON output to the signature check <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/homayoun-safarpour/ai-eng-skill-range/issues/6"><span>Testing</span> Detect empty sections in a loop contract <span aria-hidden="true">↗</span></a>
+      </div>
+    </aside>
   </section>
 
   <section class="workflow" aria-labelledby="workflow-title"><div class="wrap workflow-layout">
