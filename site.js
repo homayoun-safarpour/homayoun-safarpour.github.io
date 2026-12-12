@@ -637,6 +637,24 @@ if (stepDemo) {
 const copyButton = pick("cmd-copy");
 if (copyButton) {
   const said = pick("cmd-copied");
+  const picker = pick("receipt-picker");
+  const examples = [...document.querySelectorAll("#receipt-results .receipt-case")];
+  const selectExample = () => {
+    const index = Number(picker.querySelector("input:checked").value);
+    const selected = examples[index];
+    if (!selected) return;
+    examples.forEach((example) => { example.hidden = example !== selected; });
+    copyButton.dataset.copy = selected.querySelector(".cmd-in code").textContent;
+    copyButton.textContent = "Copy";
+    copyButton.classList.remove("copied");
+    if (said) said.textContent = "";
+  };
+  if (picker && examples.length) {
+    picker.addEventListener("change", selectExample);
+    selectExample();
+    picker.hidden = false;
+    copyButton.hidden = false;
+  }
   let reset = 0;
   const done = (ok) => {
     copyButton.textContent = ok ? "Copied" : "Select and copy";
