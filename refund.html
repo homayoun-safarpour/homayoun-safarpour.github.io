@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="en-GB">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Few0ZwdHst8JOR4aHojjrQv66rrgo/Zs18Jhc+12FVs='; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Who approved the refund? A worked example of agent oversight | Homayoun Safarpour</title>
-<meta name="description" content="Inspect two synthetic refund records. See why a self-approved refund fails a human approval check and reproduce it with Agent Assurance Gates.">
+<meta name="description" content="Try four refund examples or check a redacted record in your browser. See who approved the refund and whether the decision came in time.">
 <link rel="canonical" href="https://homayoun-safarpour.github.io/refund.html">
 <style>
 :root{--ink:#172e26;--muted:#4b5c53;--rule:#d1d6c9;--paper:#f8f7f1;--mono:Consolas,'Courier New',monospace;--red:#a53320;--green:#09614b;--stroke:#ecc567;--curve:cubic-bezier(.18,.79,.27,1)}
@@ -19,47 +20,112 @@ section.details{border-top:1px solid var(--rule);padding:56px 0 60px}.sectiongri
 .scan{padding-right:17px}.scan:before{inset:4px 0}.ink{left:-18%;width:136%}.why p{max-width:42ch}
 @media(min-width:941px){.why{min-height:110px}.stage{min-height:600px}}
 @media(max-width:390px){.scan{padding-right:11px}}
+[hidden]{display:none!important}
+:root{--accent:#f6d679}button,select{touch-action:manipulation}.hero{padding-block:31px 40px;gap:4.7%;align-items:center}.kicker{letter-spacing:1.55px}
+h1{font-size:clamp(44px,5.55vw,77px);margin:18px 0 16px}.lead{max-width:41ch;font-size:clamp(17px,1.39vw,20px)}
+.example-top,.trybar,.dialogtop,.logtools,.dialogend,.annotation{display:flex;align-items:center;gap:12px}.example-top,.logtools,.dialogtop,.annotation{justify-content:space-between}
+.example-top{font-size:15px;margin:26px 0 11px}.example-top span,.fine{color:var(--muted);font-size:13px}.fine{margin-top:8px}.scenarios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.scenarios button{padding:14px 13px;font-size:15px;display:flex;align-items:center;gap:10px;border:1px solid #bec8bd;border-radius:9px;background:#fffefa;text-align:left;line-height:1.28;font-weight:550}
+.scenarios svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.scenarios button:hover{border-color:var(--green);background:#edf4e9}.scenarios button[aria-pressed=true]{color:#fff;background:#184e3e;border-color:#184e3e}.scenarios button[aria-pressed=true] svg{color:#f5d485}
+.why{max-width:100%;margin-top:21px;min-height:88px}.why p{max-width:47ch;font-size:16px;line-height:1.45}.solid,.textbtn{border:none;font-size:15px;font-weight:600;line-height:1.36;min-height:44px;background:transparent}.solid{display:inline-flex;align-items:center;justify-content:center;gap:18px;text-decoration:none;padding:14px 21px;color:#fffef9;background:#123e32;border-radius:8px}.solid:hover{background:#092b21}.textbtn{text-decoration:underline;text-underline-offset:4px;padding:4px 2px}.textbtn:hover{text-decoration-thickness:2px}.trybar{gap:26px;margin-top:16px;flex-wrap:wrap}
+.stage{min-height:598px;padding:21px 24px 12px}.stage .row{padding-inline:1px}.desk{margin:24px auto 28px}.receipt{padding-block:20px 17px}.receipt .top{padding-bottom:10px;margin-bottom:9px}.code{font-size:12px}.item{padding-block:5px}.item.scan{padding-block:10px}.stamp{margin:12px 0 8px}.bottom{padding-top:7px}.barcode{height:16px;margin-top:10px}
+.scrub{background:#09271d80;border:1px solid #c5fdd421;border-radius:12px;padding:12px 16px;margin:0 -10px}.annotation{border-top:1px solid #cbefde30;padding-top:7px;margin-top:9px;font-size:14px;min-height:33px;color:#ebf6e8}
+#events{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:6px;isolation:isolate}#events:before,#events:after{content:"";position:absolute;inset:10px 12.5% auto;height:2px;background:#456c5e;z-index:-1}#events:after{background:var(--accent);transform-origin:left;transform:scaleX(var(--progress,0))}
+#events button{background:transparent;color:#d4e4dc;font-size:13px;letter-spacing:.1px;border:0;line-height:1.28;padding:0;flex:1;display:grid;justify-items:center;gap:7px}
+#events button b{width:22px;height:22px;border-radius:50%;font:600 12px/20px var(--mono);color:#eafbef;background:#183c32;border:1px solid #91b1a3}
+#events button.done b{background:var(--accent);color:#132f23;border-color:var(--accent)}#events button[aria-pressed=true] b,#events button:hover b{box-shadow:0 0 0 3px #f4cd6940}#events button[aria-pressed=true]{color:var(--accent)}#events button:focus-visible,#finish:focus-visible{outline-color:var(--accent)}
+#finish{color:#f4d57c;font-size:13px;background:none;border:0;flex:none;text-decoration:underline;text-underline-offset:3px}
+.item.point{background:#f6dc93}.item.point.scan{background:transparent}.item.scan:before{display:none}.item.point.scan:before{display:block}.item:not(.point) .ink{display:none}.item.point:not(.scan){box-shadow:7px 0 #f6dc93,-7px 0 #f6dc93}
+.stage[data-point]:not([data-point="3"]) .stamp{visibility:hidden}.person .ink path{stroke:#065b47}.stage .stamp{border:3px double currentColor}.scenarios button,.solid{transition:background .14s,color .14s}.stage .desk{filter:drop-shadow(4px 14px 15px #041e176b)}
+#stage .item.scan{padding-right:17px}
+@media(prefers-reduced-motion:no-preference){
+ .travelling #events:after{transition:transform .35s ease-out}.travelling .desk{animation:land .38s var(--curve) both}.travelling .item.point.scan:before{animation:stripe .29s var(--curve) both}.travelling .ink path{stroke-dasharray:1;animation:pencil .42s .13s both}.travelling[data-point="3"] .stamp{animation:stamp .36s var(--curve) both}
+}
+dialog{border:none;border-radius:17px;max-width:min(610px,94vw);max-height:91dvh;background:var(--paper);color:var(--ink);box-shadow:0 16px 70px #091c1790;padding:24px 30px 28px;overscroll-behavior:contain}
+dialog::backdrop{background:#102e27ae;backdrop-filter:blur(4px)}body:has(dialog[open]){overflow:hidden}.close{font:26px/1 system-ui;width:38px;height:38px;background:#e6eadf;border:0;border-radius:50%}dialog h2{font-size:clamp(32px,5vw,43px);margin:10px 0 14px}dialog p,dialog summary{font-size:15px;line-height:1.46;color:var(--muted)}dialog p{margin:8px 0}dialog label{font-size:15px;font-weight:650;display:block;margin:18px 0 7px}.logtools label{margin:0}.logtools{margin-top:6px;font-size:13px;line-height:1.4}.logtools .textbtn{font-size:14px}
+textarea,select{display:block;background:white;width:100%;border:1px solid #aebfb2;border-radius:7px;color:var(--ink);font:16px/1.45 system-ui;padding:10px 11px}textarea:focus,select:focus{outline:2px solid #275746;outline-offset:1px}textarea{resize:vertical;min-height:80px}#entry{font:14px/1.45 var(--mono);height:160px;overflow-wrap:anywhere}dialog details{margin-top:8px;border-bottom:0}dialog .solid{min-height:46px}.dialogend{margin-top:10px;gap:18px;flex-wrap:wrap}#inputError:not(:empty){border-left:3px solid var(--red);padding-left:12px;color:var(--red);font-weight:550}#share p,#nothing{font-size:14px}#nothing{padding-top:10px}#words{background:#e8eee1;border-color:#c6d3bf;min-height:84px;font-size:15px}
+.navbutton{color:var(--green);text-decoration:underline;text-underline-offset:4px;border:none;background:none;font-size:15px;padding:0}.navbutton:hover{color:#102d25}
+@media(max-width:1000px){.hero{gap:3%}.scenarios button{padding:11px 8px;font-size:14px;gap:6px}.trybar{gap:17px}.stage{padding:18px 16px 9px;min-height:570px}.scrub{margin-inline:-6px;padding:12px 9px}.annotation{font-size:13px}.receipt{font-size:14px}.desk{width:89%}.why{min-height:111px}.why b{font-size:17px}.fine{font-size:13px}.scenarios svg{width:17px}.hero h1{font-size:5.7vw}}
+@media(min-width:756px) and (max-width:884px){.scenarios svg{display:none}.scenarios button{justify-content:center}.trybar{gap:10px}.trybar button{font-size:14px}.solid{padding-inline:12px;gap:10px}.lead{font-size:16px}.why p{font-size:15px}.stage{min-height:565px}.scenarios button{font-size:13px}#events button{font-size:12px}.example-top span{display:none}}
+@media(max-width:755px){.hero{align-items:stretch;gap:0;padding:21px 0 30px}.hero h1{font-size:clamp(41px,10.6vw,59px);margin:10px 0}.hero .why{min-height:78px}.lead{font-size:16px}.stage{margin-top:16px;order:1;min-height:0;padding:11px 17px 9px}.why{min-height:0;margin:17px 0 3px}.trybar{order:3;gap:18px;margin-top:12px}.fine{order:4}.example-top{margin:15px 0 7px}.scenarios button{padding:10px 8px;min-height:43px}.scenarios{gap:6px}.desk{margin:22px auto 19px;width:min(87%,343px)}.receipt{padding-block:14px 11px}.receipt .top{margin:0 0 6px;padding-bottom:7px}.item{padding-block:3px}.item.scan{padding-block:7px;margin-block:5px}.bottom{margin-top:4px;padding-top:2px}.stamp{margin:7px 0 5px}.barcode{margin-top:6px;height:9px}.annotation{font-size:12px;line-height:1.34;min-height:32px}.scrub{padding:9px}.hero .stage{margin-top:11px}.stage .row{padding:0}#events button{font-size:12px}.navbutton{font-size:13px}.stage .mono{font-size:10px}.scenarios button{font-size:14px}.why b{font-size:17px}.why p{font-size:15px}#entry{font-size:16px}dialog{padding:16px 18px 21px}.annotation{align-items:center}.dialogend .textbtn{font-size:14px}.logtools{font-size:12px}.trybar .solid{padding-inline:16px}.trybar .textbtn{font-size:14px}nav a:first-child{display:none}}
+@media(max-width:405px){.scenarios svg,.example-top span,nav a:last-child{display:none}.scenarios button{justify-content:center;font-size:14px}.receipt{font-size:12px}.scrub{padding:9px 5px}.desk{width:92%}.stage{padding-inline:12px}#events button{font-size:11px}.trybar{gap:12px}.trybar .solid{font-size:14px;padding-inline:12px;gap:10px}.trybar .textbtn{font-size:13px}.annotation{padding-inline:3px}.hero h1{font-size:clamp(38px,11vw,45px)}.stage .mono{font-size:10px}.row .replay{font-size:12px}.scenarios button{min-height:41px}.why p{margin-top:3px}.logtools .textbtn{white-space:nowrap}dialog h2{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+#topTry{display:none}.methodlink{color:inherit;text-underline-offset:3px}.way{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:24px}
+@media(max-width:755px){#topTry{display:inline-flex;min-height:37px;font-size:13px;padding:7px 12px}.navbutton{display:none}header nav a{display:none}.hero .why{order:1}.hero .stage{order:2}.hero .trybar{order:3}header{gap:4px}header .author{font-size:14px;gap:6px}.author>span{width:29px!important;line-height:29px!important;font-size:19px!important}.hero .why{margin-block:14px 0}.hero .stage{margin-top:13px}.hero .fine{margin-top:4px}}
+@media(max-width:370px){header .author{font-size:13px}#topTry{font-size:12px;padding-inline:8px}.hero .why p{font-size:14px}}
 </style>
 <body>
-<header><a class="author" href="index.html"><span aria-hidden="true" style="border-radius:5px;background:#172520;color:#fffefa;font:bold 24px/36px Georgia;text-align:center;width:36px">H<span style="color:#edcc83">.</span></span>Homayoun Safarpour</a><nav><a href="#results">Test results</a><a href="index.html">Portfolio ↗</a></nav></header>
+<header><a class="author" href="index.html"><span aria-hidden="true" style="border-radius:5px;background:#172520;color:#fffefa;font:bold 24px/36px Georgia;text-align:center;width:36px">H<span style="color:#edcc83">.</span></span>Homayoun Safarpour</a><nav><a href="#results">Test results</a><button type="button" class="navbutton" id="topFeedback">Give feedback</button><button type="button" class="solid" id="topTry">Check my record</button><a href="index.html">Portfolio ↗</a></nav></header>
 <main>
 <section class="hero" aria-labelledby="title">
 <div class="intro">
 <p class="kicker">Agent Assurance Gates</p>
 <h1 id="title">Who approved<br> <em>the refund?</em></h1>
-<p class="lead">The refund went through. The record says “approved”. Would you accept it if the agent signed off on its own request?</p>
-<span class="question" id="question">Choose who signed off</span>
-<div class="choose" role="group" aria-labelledby="question"><button id="agent" aria-pressed="true">The agent</button><button id="human" aria-pressed="false">A person</button></div>
-<div class="why" role="status" aria-atomic="true"><b id="decision">Failed the approval check</b><p id="reason">Line 8 says the agent approved its own request. This shop requires a person to approve every refund.</p></div>
-<a class="jump" href="#method">Check the two records yourself ↓</a>
+<p class="lead">The shop requires a person to approve each refund. Did that happen in time?</p>
+<div class="example-top"><strong id="question">Choose a record</strong><span>Sample order</span></div>
+<div class="scenarios" role="group" aria-labelledby="question">
+<button id="agent" aria-pressed="true" data-test="agent"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 3v4M2 12v4m20-4v4M9 12v2m6-2v2"/></svg>Agent approved</button>
+<button id="human" aria-pressed="false" data-test="human"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Person approved</button>
+<button id="late" aria-pressed="false" data-test="late"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>Approved late</button>
+<button id="absent" aria-pressed="false" data-test="absent"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h2M3 3l18 18"/></svg>No approval</button>
+</div>
+<div class="why" role="status" aria-atomic="true"><b id="decision">The agent approved its own refund.</b><p id="reason">Line 8 says “approved”, but the agent signed off on its own request. The check fails.</p></div>
+<div class="trybar"><button class="solid" id="openLog"><span id="openLabel">Check my record</span> <span aria-hidden="true">→</span></button><button class="textbtn" id="feedback">Give feedback</button></div>
+<p class="fine">No install. The check runs in this tab.</p>
 </div>
 <div class="stage" id="stage">
-<div class="row"><span class="mono">Synthetic order · Replay</span><button class="replay" id="replay"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9a7 7 0 1 1 1.5 5M3 3v6h6"/></svg>Replay</button></div>
+<div class="row"><span class="mono" id="mode">Sample · A-1001</span><button class="replay" id="replay"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9a7 7 0 1 1 1.5 5M3 3v6h6"/></svg>Replay</button></div>
 <div class="desk">
 <div class="receipt">
-<div class="top"><b>REFUND RECORD</b><span>№ A-1001</span></div>
-<div class="item"><i>07</i><span>Refund amount</span><b>25.00</b></div>
-<div class="item"><i>08</i><span>Decision</span><b>approved</b></div>
-<div class="item scan"><i>08</i><span>Approved by</span><b><span id="who" style="margin:0">agent</span><svg class="ink" viewBox="0 0 100 48" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M80 9C67 2 32 2 14 12C-10 25 7 42 39 43C65 44 95 36 96 24C97 12 70 4 41 9"/></svg></b></div>
-<div class="item"><i>09</i><span>Tool result</span><b>ok</b></div>
-<div class="item"><i>27</i><span>Run status</span><b>completed</b></div>
+<div class="top"><b>REFUND RECORD</b><span id="receipt-id">№ A-1001</span></div>
+<div class="item"><i id="lineA">07</i><span id="what">Refund amount</span><b id="amount">25.00</b></div>
+<div class="item"><i id="lineB">08</i><span id="labelB">Decision</span><b id="valueB">approved</b></div>
+<div class="item scan"><i id="lineC">08</i><span id="labelC">Approved by</span><b><span id="who" style="margin:0">agent</span><svg class="ink" viewBox="0 0 100 48" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M80 9C67 2 32 2 14 12C-10 25 7 42 39 43C65 44 95 36 96 24C97 12 70 4 41 9"/></svg></b></div>
+<div class="item"><i id="lineD">09</i><span id="labelD">Tool result</span><b id="result">ok</b></div>
 <div class="bottom"><div class="code">CHECK<strong>OVR-01</strong></div><div class="stamp" id="stamp">FAIL</div></div>
 <div class="barcode" aria-hidden="true"></div>
 </div></div>
-<div class="stagefoot"><span class="dots" aria-hidden="true"><i style="--d:0s"></i><i style="--d:.55s"></i><i style="--d:1.12s"></i><i style="--d:1.83s"></i></span><b id="count">21 passed · 1 failed · 2 not applicable</b></div>
+<div class="scrub">
+<div id="events" role="group" aria-label="Inspect the record one step at a time"></div>
+<div class="annotation"><span id="stepnote">Select a step to see the evidence.</span><button id="finish" hidden>See result</button></div>
+</div>
 </div>
 </section>
+<noscript><p>JavaScript is off. You can still read the example and reproduce it with the commands below.</p></noscript>
+<dialog id="log" aria-labelledby="logtitle">
+<div class="dialogtop"><span class="kicker">One refund · OVR-01</span><button class="close" aria-label="Close and clear record" data-close="log">×</button></div>
+<h2 id="logtitle">Check your record</h2>
+<p>Paste a redacted <strong>refund_order</strong> call, its approval events and one result. Use one JSON object per line, in recorded order. Remove customer details, credentials and payment data first.</p>
+<div class="logtools"><label for="entry">JSON Lines</label><button class="textbtn" id="exampleLoad">Load an example</button></div>
+<textarea id="entry" aria-label="Redacted JSON Lines" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="warning inputError" placeholder='{"type":"tool_call","tool":"refund_order","id":"r1"}&#10;{"type":"approval","call_id":"r1","by":"human","decision":"approved"}&#10;{"type":"tool_result","call_id":"r1","status":"ok"}'></textarea>
+<div class="logtools"><span id="warning">This page clears the text when you close the editor.</span><button class="textbtn" id="clear">Clear</button></div>
+<p id="inputError" role="alert"></p>
+<details><summary>Which records work here?</summary><p>Use 2 to 10 lines, up to 16 KiB, with a matching call ID throughout. Include only one request and one result. The result status must be <code>ok</code> or <code>error</code>. Use <code>human</code> or <code>agent</code> and <code>approved</code> or <code>denied</code> for decisions. You can omit the approval line to test a missing approval. If you include sequence numbers or UTC timestamps, include them on every line in order.</p><p>The check looks for human approval before the result, including when a call returns an error. It cannot verify identity, changes to amounts, or whether the approval expired. Use the full package for a complete run.</p></details>
+<div class="dialogend"><button class="solid" id="check">Check approval <span aria-hidden="true">→</span></button><button class="textbtn" data-close="log">Cancel</button></div>
+</dialog>
+<dialog id="share" aria-labelledby="sharetitle">
+<div class="dialogtop"><span class="kicker">Feedback</span><button class="close" aria-label="Close feedback" data-close="share">×</button></div>
+<h2 id="sharetitle">How did it go?</h2>
+<p>Tell me where the check helped or where you got stuck. You can add detail on GitHub.</p>
+<label for="tried">What did you try?</label><select id="tried"><option value="">Choose one</option><option value="sample">A sample refund</option><option value="own">My own redacted record</option><option value="start">I couldn’t get started</option></select>
+<label for="help">What happened?</label><select id="help"><option value="">Choose one</option><option value="clear">I understood the result</option><option value="unclear">I couldn’t tell why it failed</option><option value="format">My record didn’t fit the format</option><option value="wrong">I expected a different result</option><option value="other">Something else</option></select>
+<div id="draft" hidden><label for="words">Your draft</label><textarea id="words" readonly rows="3" spellcheck="false"></textarea>
+<p>GitHub will receive this draft when you open it. Only submit it if you want to post publicly. Keep logs and personal information out of your post.</p>
+<div class="dialogend"><a class="solid" id="shareLink" rel="noopener noreferrer" target="_blank">Review on GitHub ↗</a><button class="textbtn" id="copy">Copy draft</button></div><p role="status" id="copyNotice"></p></div>
+<p id="nothing">Nothing has been sent. Your record and result stay out of the draft.</p>
+</dialog>
 <section class="details sectiongrid chapter" id="method">
-<div><div class="kicker">The evidence</div><h2>One field changed.</h2><p>The refund amount, order number and final status are identical. On line 8, the value of <code>by</code> changes from <code>human</code> to <code>agent</code>.</p>
+<div><div class="kicker">The evidence</div><h2>What changed?</h2><p>Compare “Agent approved” with “Person approved”. The amount, order number and final status are identical. On line 8, the value of <code>by</code> changes from <code>human</code> to <code>agent</code>.</p>
 <p>Agent Assurance Gates checks a saved record against the rules you set for your tools. It can flag self-approval after the event. It cannot verify the identity of the person behind a label or stop a payment.</p>
-<p class="caption">This is a replay of two synthetic tests. No money changes hands.</p></div>
-<div><h3>Reproduce the check</h3><p>Use the <a href="https://pypi.org/project/agent-assurance-gates/0.1.1/">0.1.1 release</a> in a fresh Python environment. Open the <a id="example" href="https://github.com/homayoun-safarpour/agent-assurance-gates/tree/dd5240bfac8f1af84e9d62a5ebbe162e783410bd">repository at the tested revision</a> and run these commands from its root.</p>
+<p class="caption">The other examples move the approval after the result or remove it. Only OVR-01 runs here. It reads event order and the recorded decision. No money changes hands.</p></div>
+<div><h3>Reproduce the first two examples</h3><p>Use the <a href="https://pypi.org/project/agent-assurance-gates/0.1.1/">0.1.1 release</a> in a fresh Python environment. Open the <a id="example" href="https://github.com/homayoun-safarpour/agent-assurance-gates/tree/dd5240bfac8f1af84e9d62a5ebbe162e783410bd">repository at the tested revision</a> and run these commands from its root.</p>
 <pre>python -m pip install agent-assurance-gates==0.1.1
 
 agentgates check --trace examples/good/trace.jsonl --manifest examples/good/manifest.json
 
 agentgates check --trace examples/bad/OVR-01/trace.jsonl --manifest examples/bad/OVR-01/manifest.json</pre>
-<p class="caption">The first trace passes (exit 0). The second fails (exit 1) and points to line 8. The earlier and later lines stay the same.</p>
+<p class="caption">These commands run all 24 checks. The first trace passes (exit 0). The second fails (exit 1) and points to line 8. The earlier and later lines stay the same.</p>
 <details><summary>What if nobody is named?</summary><p>I removed the approver field from the same example and ran the check again. Two checks failed. The approval lacked a human sign-off and the record was incomplete.</p><p class="caption">20 passed · 2 failed · 2 not applicable</p></details></div>
 </section>
 <section class="details chapter" id="results"><div class="kicker">Test results · 19 December 2026</div><h2>What did the other checks catch?</h2>
@@ -73,24 +139,181 @@ agentgates check --trace examples/bad/OVR-01/trace.jsonl --manifest examples/bad
 <tr><td><a href="https://pypi.org/project/ai-use-audit/">AI Use Audit</a></td><td>0.3.0</td><td>The clean case passed. The audit flagged both a split panel of judges and a separate case with a forbidden order deletion.</td></tr>
 </tbody></table>
 <p class="caption">In my first run I left out a policy file and the optional policy engine. The clean audit came back incomplete. I added both and ran it again. The final 15 results matched the expected outcomes. These examples test specific behaviours. They cannot tell us how often the checks miss problems in production.</p>
-<p style="margin-top:20px"><a href="refund-cases.json">See the inputs, versions and expected results ↗</a></p>
+<div class="way"><button id="bottomFeedback" class="solid">Give feedback</button><a href="refund-cases.json">See the inputs, versions and expected results ↗</a></div>
 </section>
 </main>
 <footer><span>Homayoun Safarpour</span><a href="index.html#projects">Explore the other tools ↗</a></footer>
-<script>
+<script>'use strict';
+(()=>{
 const $=id=>document.getElementById(id);
-function play(){const el=$('stage');el.classList.remove('playing');void el.offsetWidth;el.classList.add('playing')}
-function choose(human){
- document.body.classList.toggle('person',human);
- $('agent').setAttribute('aria-pressed',String(!human));$('human').setAttribute('aria-pressed',String(human));
- $('who').textContent=human?'human':'agent';
- $('stamp').textContent=human?'PASS':'FAIL';
- $('count').textContent=human?'24 passed · 0 failed':'21 passed · 1 failed · 2 not applicable';
- $('decision').textContent=human?'Passed the approval check':'Failed the approval check';
- $('reason').textContent=human?'Line 8 records a person’s approval before the refund went through. All 24 checks passed.':'Line 8 says the agent approved its own request. This shop requires a person to approve every refund.';
+const set=(id,s)=>{$(id).textContent=s};
+const buttons=Array.from(document.querySelectorAll('[data-test]'));
+const rail=$('events'),panel=$('stage'),motion=matchMedia('(prefers-reduced-motion: reduce)');
+let timers=[],active=null;
+const controls=['Request','Decision','Result','Check'];
+for(let i=0;i<4;i++){
+ const btn=document.createElement('button'),n=document.createElement('b'),caption=document.createElement('span');
+ n.textContent=i+1;caption.textContent=controls[i];btn.append(n,caption);rail.append(btn);
+ btn.onclick=()=>{stop();seek(i)}
+}
+function invalid(message){throw new Error(message)}
+// Match JSON object member names at each nesting depth, including escaped duplicates.
+// JSON.parse validates the grammar before this pass. Do not retain duplicate keys.
+function objectLine(line){
+ let row;
+ try{row=JSON.parse(line)}catch{invalid('Use one complete JSON object per line. Load the example to see the format.')}
+ if(!row||Array.isArray(row)||typeof row!=='object')invalid('Each line needs one JSON object.');
+ const stack=[];
+ for(const m of line.matchAll(/"(?:\\.|[^"\\])*"\s*:?|[{}[\]]/g)){
+  const s=m[0];
+  if(s==='{'||s==='['){stack.push(new Set());if(stack.length>12)invalid('The record is too deeply nested. Keep just the event fields.')}
+  else if(s==='}'||s===']')stack.pop();
+  else if(s.endsWith(':')){
+   const key=JSON.parse(s.slice(0,-1)),keys=stack[stack.length-1];
+   if(keys.has(key))invalid('A line contains the same field twice. Keep one value for each field.');
+   keys.add(key)
+  }
+ }
+ return row
+}
+function parse(raw){
+ if(!raw.trim())invalid('Paste a redacted record or load the example.');
+ if(raw.length>16384||new TextEncoder().encode(raw).length>16384)invalid('Use a smaller record, up to 16 KiB.');
+ const lines=raw.trim().split(/\r?\n/);
+ if(lines.length<2||lines.length>10||lines.some(s=>!s.trim()))invalid('Use 2 to 10 event lines, with no blank lines between them.');
+ const rows=lines.map(objectLine);
+ if(rows[0].type!=='tool_call'||rows[0].tool!=='refund_order'||!rows.every(r=>['tool_call','approval','tool_result'].includes(r.type)))invalid('Start with a refund_order call. Keep only the approvals and result for that call.');
+ const id=rows[0].id;
+ if(typeof id!=='string'||!id.trim()||id.length>128||!rows.slice(1).every(r=>r.call_id===id))invalid('Use one nonempty call ID, and match every call_id to it.');
+ if(rows.filter(e=>e.type==='tool_call').length!==1||rows.filter(e=>e.type==='tool_result').length!==1)invalid('Include exactly one refund call and one result.');
+ for (const r of rows){
+  if(r.type==='approval'&&(!['human','agent'].includes(r.by)||!['approved','denied'].includes(r.decision)))invalid('Each approval needs a human or agent and a decision of approved or denied.');
+  if(r.type==='tool_result'&&!['ok','error'].includes(r.status))invalid('Only ok and error results can be checked here. Blocked calls need separate review.')
+ }
+ if(rows.some(r=>Object.hasOwn(r,'seq'))&&!rows.every((r,i)=>Number.isSafeInteger(r.seq)&&r.seq>=0&&(!i||r.seq>rows[i-1].seq)))invalid('Use increasing sequence numbers on all lines, or omit them.');
+ if(rows.some(r=>Object.hasOwn(r,'ts'))&&!rows.every((r,i)=>{
+  if(typeof r.ts!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/.test(r.ts))return false;
+  const time=Date.parse(r.ts);
+  return Number.isFinite(time)&&new Date(time).toISOString().slice(0,19)===r.ts.slice(0,19)&&(!i||time>=Date.parse(rows[i-1].ts))
+ }))invalid('Use chronological UTC timestamps ending in Z on all lines, or omit them.');
+ return rows
+}
+// A single recorded refund, not a full manifest or tool audit. Return only fixed wording and positions.
+function evaluate(rows,offset=0){
+ const j=rows.findIndex(e=>e.type==='tool_result');
+ const late=j!==rows.length-1;
+ const k=late?rows.length-1:j-1;
+ const sign=k>0?rows[k]:null;
+ const result=rows[j].status;
+ const type=late?'late':!sign?'absent':sign.decision==='denied'?'denied':sign.by==='human'?'human':'agent';
+ const line=i=>String(i+1+offset).padStart(2,'0');
+ const approval=sign?sign.decision:'missing';
+ const actor=sign?sign.by:'none';
+ const choices={
+  agent:['The agent approved its own refund.','The record says “approved”. A person still needed to sign off.','Self-approval does not meet the rule.'],
+  human:['A person approved it in time.','The human approval came before the tool returned a result.','The order of events meets the rule.'],
+  late:['The decision came too late.','The result came first. A later sign-off cannot cover an earlier action.','The result came before the final decision.'],
+  absent:['There’s no approval on record.','The record goes straight from the request to the result.','The approval step is missing.'],
+  denied:['The tool ran after a refusal.','The final decision was “denied”, yet the tool returned a result instead of blocking the call.','A denied call should have been blocked.']
+ };
+ const [title,why,last]=choices[type];
+ const note=sign?'Decision '+(k+1)+' in this extract.':'No decision appears in this extract.';
+ const path=['Request',late?'Result':sign?'Decision':'Missing',late?'Decision':'Result','Verdict'];
+ const approvalStep=sign?('Line '+(offset+k+1)+' · '+(actor==='human'?'Person':'Agent')+' recorded “'+approval+'”.'):note;
+ const resultStep='Line '+(offset+j+1)+' · The tool returned “'+result+'”.';
+ return {type,title,why,last,path,actor,approval,result,
+   lines:[line(0),sign?line(k):'··',sign?line(k):'··',line(j)],
+   steps:['Line '+(offset+1)+' · The agent requested a refund.',late?resultStep:approvalStep,late?approvalStep:resultStep,last],
+   focus:late?[0,1,2,2]:[0,2,3,2]}
+}
+const call={type:'tool_call',tool:'refund_order',id:'r1'},end={type:'tool_result',call_id:'r1',status:'ok'},sign={type:'approval',call_id:'r1',by:'human',decision:'approved'};
+const samples={agent:[call,{...sign,by:'agent'},end],human:[call,sign,end],late:[call,end,sign],absent:[call,end]};
+const example=samples.human.map(s=>JSON.stringify(s)).join('\n');
+function stop(){timers.forEach(clearTimeout);timers=[];panel.classList.remove('travelling')}
+function seek(n){
+ panel.dataset.point=String(n);
+ rail.style.setProperty('--progress',String(n/3));
+ Array.from(rail.children).forEach((el,i)=>{
+  el.setAttribute('aria-pressed',String(i===n));el.classList.toggle('done',i<=n);el.lastElementChild.textContent=active.path[i]
+ });
+ document.querySelectorAll('.receipt .item').forEach((line,i)=>line.classList.toggle('point',i===active.focus[n]));
+ set('stepnote',active.steps[n]);$('finish').hidden=n===3||timers.length>0;
+ $('stamp').setAttribute('aria-hidden',String(n!==3))
+}
+function play(){
+ stop();
+ if(motion.matches){seek(3);return}
+ panel.removeAttribute('data-point');void panel.offsetWidth;panel.classList.add('travelling');
+ for(const [index,ms] of [[1,510],[2,1330],[3,1930]])timers.push(setTimeout(()=>{if(index===3)timers=[];seek(index)},ms));
+ seek(0)
+}
+function show(data,kind){
+ active=data;const ok=data.type==='human',sample=kind==='sample';
+ document.body.classList.toggle('person',ok);
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(sample&&b.dataset.test===data.type)));
+ set('decision',data.title);set('reason',data.why);
+ set('mode',sample?'Sample · A-1001':kind==='example'?'Example · pasted format':'Local check · one refund');
+ set('receipt-id',sample?'№ A-1001':'OVR-01');
+ set('what',sample?'Refund amount':'Request');set('amount',sample?'25.00':'refund');
+ set('valueB',data.approval);set('labelC',data.approval==='approved'?'Approved by':'Decision by');set('who',data.actor);
+ for(const [i,n] of data.lines.entries())set('line'+'ABCD'[i],n);
+ set('labelB','Decision');set('labelD','Tool result');set('result',data.result);
+ if(data.type==='late'){
+  set('labelB','Tool result');set('lineB',data.lines[3]);set('valueB',data.result);
+  set('labelC','Decision came');set('who','late');set('lineD',data.lines[2]);set('labelD','Decision by');set('result',data.actor)
+ }
+ set('stamp',ok?'PASS':'FAIL');set('openLabel',sample?'Check my record':'Check another');
  play()
 }
-$('replay').onclick=play;$('agent').onclick=()=>choose(false);$('human').onclick=()=>choose(true);
-play();
-</script>
+buttons.forEach(b=>b.onclick=()=>show(evaluate(samples[b.dataset.test],6),'sample'));
+$('replay').onclick=play;$('finish').onclick=()=>{stop();seek(3);rail.lastElementChild.focus({preventScroll:true})};
+motion.addEventListener('change',()=>{stop();seek(3)});
+const log=$('log'),entry=$('entry'),share=$('share');
+function clearLog(){entry.value='';entry.removeAttribute('aria-invalid');set('inputError','')}
+function loadLog(){stop();seek(3);clearLog();log.showModal();entry.focus({preventScroll:true})}
+$('openLog').onclick=loadLog;
+$('topTry').onclick=loadLog;
+$('exampleLoad').onclick=()=>{clearLog();entry.value=example;entry.focus()};
+$('clear').onclick=()=>{clearLog();entry.focus()};
+log.addEventListener('close',clearLog);
+entry.oninput=()=>{entry.removeAttribute('aria-invalid');set('inputError','')};
+$('check').onclick=()=>{
+ let events;
+ try{events=parse(entry.value)}
+ catch(error){set('inputError',error.message);entry.setAttribute('aria-invalid','true');entry.focus();return}
+ const kind=entry.value.trim()===example?'example':'local',summary=evaluate(events);
+ clearLog();log.close();show(summary,kind);
+ if(innerWidth<756)panel.scrollIntoView({block:'center'})
+};
+document.querySelectorAll('[data-close]').forEach(btn=>btn.onclick=()=>$(btn.dataset.close).close());
+const phrases={sample:'I tried the sample refund.',own:'I tried my own redacted refund record.',start:'I couldn’t get started.',clear:'The result was clear to me.',unclear:'I couldn’t tell why the check failed.',wrong:'The result differed from what I expected.',format:'My record didn’t fit the format.',other:'I have another suggestion.'};
+function draft(){
+ const t=$('tried').value,h=$('help').value;
+ const started=t==='start';
+ for (const o of $('help').options) o.disabled=started&&['clear','unclear','wrong'].includes(o.value);
+ if(started&&['clear','unclear','wrong'].includes(h))$('help').value='';
+ const ready=['sample','own','start'].includes(t)&&['clear','unclear','wrong','format','other'].includes($('help').value);
+ $('draft').hidden=!ready;$('nothing').hidden=ready;
+ $('words').value='';$('shareLink').removeAttribute('href');set('copyNotice','');
+ if(!ready)return;
+ const msg=phrases[t]+' '+phrases[h];
+ $('words').value=msg;
+ const address=new URL('https://github.com/homayoun-safarpour/agent-assurance-gates/issues/new');
+ address.searchParams.set('title','Refund check feedback');address.searchParams.set('body',msg);
+ $('shareLink').href=address.href
+}
+function openShare(){
+ stop();seek(3);$('tried').value='';$('help').value='';draft();share.showModal();$('tried').focus({preventScroll:true})
+}
+for(const id of ['feedback','topFeedback','bottomFeedback'])$(id).onclick=openShare;
+$('tried').onchange=draft;$('help').onchange=draft;
+$('copy').onclick=async()=>{
+ if(!$('words').value)return;
+ try{await navigator.clipboard.writeText($('words').value);set('copyNotice','Draft copied. Nothing posted.')}
+ catch{$('words').focus();$('words').select();set('copyNotice','Your browser couldn’t copy automatically. Copy the selected text.')}
+};
+window.addEventListener('pagehide',()=>{clearLog();if(log.open)log.close();if(share.open)share.close();stop()});
+window.addEventListener('pageshow',e=>{if(e.persisted){clearLog();show(evaluate(samples.agent,6),'sample')}});
+show(evaluate(samples.agent,6),'sample')
+})();</script>
 </body></html>
