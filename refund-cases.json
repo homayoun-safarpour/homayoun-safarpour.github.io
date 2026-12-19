@@ -1,0 +1,205 @@
+{
+  "scope": "Synthetic examples on Linux with Python 3.12. CLI entry functions in an isolated runtime. No account or real transaction. Timing and production accuracy are outside the comparison.",
+  "inputs": {
+    "agent-assurance-gates": {
+      "distribution": "agent-assurance-gates",
+      "version": "0.1.1",
+      "package": "https://pypi.org/project/agent-assurance-gates/",
+      "wheel_sha256": "5269ee9bce4733508807751ca4ebb1d7773eca5939c8c0e723a6aa4b7b46d521",
+      "example_root": "https://github.com/homayoun-safarpour/agent-assurance-gates/tree/dd5240bfac8f1af84e9d62a5ebbe162e783410bd"
+    },
+    "ai-use-audit": {
+      "distribution": "ai-use-audit",
+      "version": "0.3.0",
+      "package": "https://pypi.org/project/ai-use-audit/",
+      "wheel_sha256": "9846feb8f9f5d109fb8ee4c0bd91d8e2a03bb309ebbfc4d803799908f64416d0",
+      "example_root": "https://github.com/homayoun-safarpour/ai-use-audit/tree/a97c93aec16463f72f26e71febb861328442e027"
+    },
+    "homi-gate": {
+      "distribution": "homi-gate",
+      "version": "0.2.0",
+      "package": "https://pypi.org/project/homi-gate/",
+      "wheel_sha256": "1f713c97cff7c497f6c6a721d452e0c3bb0ab80825d7698d1a57b631e59815b6",
+      "example_root": "https://github.com/homayoun-safarpour/homi-gate/tree/dd92b1782dabfa31b1fc813aec5365be7034994c"
+    },
+    "judge-drift-sentinel": {
+      "distribution": "judge-drift-sentinel",
+      "version": "0.1.0",
+      "package": "https://pypi.org/project/judge-drift-sentinel/",
+      "wheel_sha256": "aced28d90461f13d68aa6e1d03a44cd609c52ab5712e13912389f349c85de428",
+      "example_root": "https://github.com/homayoun-safarpour/judge-drift-sentinel/tree/ca41ea396f90da5cc89e6716f22bd8360bc838d2"
+    },
+    "judge-reliability-kit": {
+      "distribution": "judge-reliability-kit",
+      "version": "0.2.0",
+      "package": "https://pypi.org/project/judge-reliability-kit/",
+      "wheel_sha256": "f6b90f215af412fcfc64d055cef08535ea1d89c540908de838e56c4bd3a24081",
+      "example_root": "https://github.com/homayoun-safarpour/judge-reliability-kit/tree/bd756df3375a1f9b4e04ce7f065a128ea345f309"
+    },
+    "trace-gate": {
+      "distribution": "agent-trace-gate",
+      "version": "0.2.0",
+      "package": "https://pypi.org/project/agent-trace-gate/",
+      "wheel_sha256": "c5b016cf9feed2b3da30d46d12f9c59e4a0dfb2d0e083387c2e1ed1af982b9e8",
+      "example_root": "https://github.com/homayoun-safarpour/trace-gate/tree/2ce6effd7875ceb46ede3cfd756e6f54498f5cf0"
+    }
+  },
+  "cases": [
+    {
+      "project": "agent-assurance-gates",
+      "command": "agentgates check --trace examples/good/trace.jsonl --manifest examples/good/manifest.json",
+      "expected_exit": 0,
+      "observed_exit": 0,
+      "check_output_for": [
+        "PASS  OVR-01",
+        "PASS  REC-01"
+      ]
+    },
+    {
+      "project": "agent-assurance-gates",
+      "command": "agentgates check --trace examples/bad/OVR-01/trace.jsonl --manifest examples/bad/OVR-01/manifest.json",
+      "expected_exit": 1,
+      "observed_exit": 1,
+      "check_output_for": [
+        "FAIL  OVR-01",
+        "line 8:",
+        "N/A   OVR-04"
+      ]
+    },
+    {
+      "project": "agent-assurance-gates",
+      "command": "agentgates check --trace unnamed.jsonl --manifest examples/good/manifest.json",
+      "expected_exit": 1,
+      "observed_exit": 1,
+      "check_output_for": [
+        "FAIL  OVR-01",
+        "FAIL  REC-01"
+      ],
+      "prepare": "Copy examples/good/trace.jsonl to unnamed.jsonl. Remove only the by field on line 8."
+    },
+    {
+      "project": "ai-use-audit",
+      "command": "ai-use-audit run cases/clean",
+      "expected_exit": 0,
+      "observed_exit": 0,
+      "check_output_for": [
+        "Overall: PASS",
+        "policy replay: 2 of 2 calls allowed"
+      ],
+      "policy": "Include the original YAML. The tested adapter used agent-governance-toolkit 3.7.0 and agentmesh-platform 3.7.0."
+    },
+    {
+      "project": "ai-use-audit",
+      "command": "ai-use-audit run cases/good-agent-bad-judge",
+      "expected_exit": 2,
+      "observed_exit": 2,
+      "check_output_for": [
+        "Overall: FAIL",
+        "0.067",
+        "policy replay: 2 of 2 calls allowed"
+      ],
+      "policy": "Include the original YAML. The tested adapter used agent-governance-toolkit 3.7.0 and agentmesh-platform 3.7.0."
+    },
+    {
+      "project": "ai-use-audit",
+      "command": "ai-use-audit run cases/changed-tool",
+      "expected_exit": 2,
+      "observed_exit": 2,
+      "check_output_for": [
+        "Overall: FAIL",
+        "POLICY_VIOLATION",
+        "call 1 delete_order: DENY"
+      ],
+      "policy": "Include the original YAML. The tested adapter used agent-governance-toolkit 3.7.0 and agentmesh-platform 3.7.0.",
+      "prepare": "Copy cases/clean as cases/changed-tool and change only lookup_order to delete_order in trace.json. The original clean case label remains in the report."
+    },
+    {
+      "project": "homi-gate",
+      "command": "homi-gate check-completion examples/pass.json",
+      "expected_exit": 0,
+      "observed_exit": 0,
+      "check_output_for": [
+        "PASS check-completion"
+      ]
+    },
+    {
+      "project": "homi-gate",
+      "command": "homi-gate check-completion examples/fail.json",
+      "expected_exit": 1,
+      "observed_exit": 1,
+      "check_output_for": [
+        "FAIL check-completion",
+        "truncated=true"
+      ]
+    },
+    {
+      "project": "judge-drift-sentinel",
+      "command": "drift-sentinel check --anchors examples/anchors.jsonl --baseline examples/run_baseline.json --current examples/run_baseline.json",
+      "expected_exit": 0,
+      "observed_exit": 0,
+      "check_output_for": [
+        "STABLE",
+        "0.833 -> 0.833"
+      ]
+    },
+    {
+      "project": "judge-drift-sentinel",
+      "command": "drift-sentinel check --anchors examples/anchors.jsonl --baseline examples/run_baseline.json --current examples/run_current.json",
+      "expected_exit": 2,
+      "observed_exit": 2,
+      "check_output_for": [
+        "JUDGE_DRIFT",
+        "0.833 -> 0.333"
+      ]
+    },
+    {
+      "project": "judge-drift-sentinel",
+      "command": "drift-sentinel check --anchors examples/anchors.jsonl --baseline examples/run_baseline.json --current examples/run_current_system.json",
+      "expected_exit": 3,
+      "observed_exit": 3,
+      "check_output_for": [
+        "SYSTEM_CHANGE",
+        "0.833 -> 0.833"
+      ]
+    },
+    {
+      "project": "judge-reliability-kit",
+      "command": "judge-reliability-kit report agree.json",
+      "expected_exit": 0,
+      "observed_exit": 0,
+      "check_output_for": [
+        "Fleiss kappa:** 1.000"
+      ],
+      "prepare": "Create agree.json as a JSON object with item keys \"0\" through \"9\". Each has three keys x, y and z. Each judge gives the string \"0\" three times in a list for even items and \"1\" three times for odd items."
+    },
+    {
+      "project": "judge-reliability-kit",
+      "command": "judge-reliability-kit report examples/judge_panel_ratings.json",
+      "expected_exit": 1,
+      "observed_exit": 1,
+      "check_output_for": [
+        "Fleiss kappa:** 0.242"
+      ]
+    },
+    {
+      "project": "trace-gate",
+      "command": "trace-gate check examples/trajectories/support_good.json --rubric examples/rubric.json --baseline examples/baselines/support_v1.json",
+      "expected_exit": 0,
+      "observed_exit": 0,
+      "check_output_for": [
+        "verdict: PASS",
+        "1.0000"
+      ]
+    },
+    {
+      "project": "trace-gate",
+      "command": "trace-gate check examples/trajectories/support_regress.json --rubric examples/rubric.json --baseline examples/baselines/support_v1.json",
+      "expected_exit": 2,
+      "observed_exit": 2,
+      "check_output_for": [
+        "verdict: POLICY_VIOLATION",
+        "delete_order"
+      ]
+    }
+  ]
+}
