@@ -199,7 +199,15 @@ function showAudit(animate) {
       items[index].classList.add("flash");
     }
   };
+  const picture = (done) => {
+    document.querySelectorAll(".story-fig .sg").forEach((g, index) => { if (done) g.dataset.v = gateClass(run.steps[index].verdict); else delete g.dataset.v; });
+    pick("gates-title").textContent = done ? "One recorded run at six gates: " + run.steps.map((step, index) => audit.gates[index].name + " " + step.verdict).join(", ") + ". Overall " + run.overall + "." : "One recorded run on its way through six gates.";
+    const word = document.querySelector(".story-fig .sg-verdict");
+    if (word && done) word.textContent = "Overall: " + run.overall;
+  };
+  picture(false);
   const finish = () => {
+    picture(true);
     svg.classList.remove("running");
     place(svg.dataset.end);
     token.setAttribute("class", "token " + auditClass(run.overall));
@@ -233,12 +241,18 @@ function showAudit(animate) {
   token.classList.add("jump");
   place(svg.dataset.start);
   auditTimers.push(setTimeout(() => token.classList.remove("jump"), 60));
+  const talk = [...pick("audit-run-steps").children];   // first the recorded talk, one line at a time
+  const TALK = 520, wait = talk.length * TALK;
+  talk.forEach((line, index) => {
+    line.classList.add("unsaid");
+    auditTimers.push(setTimeout(() => line.classList.remove("unsaid"), 80 + index * TALK));
+  });
   run.steps.forEach((step, index) => {
-    const when = 140 + index * 620;
+    const when = wait + 140 + index * 620;
     auditTimers.push(setTimeout(() => place(gates[index].dataset.x + "," + gates[index].dataset.y), when));
     auditTimers.push(setTimeout(() => reveal(index), when + 430));
   });
-  auditTimers.push(setTimeout(finish, 140 + run.steps.length * 620 + 200));
+  auditTimers.push(setTimeout(finish, wait + 140 + run.steps.length * 620 + 200));
 }
 
 if (audit) {
@@ -250,43 +264,51 @@ if (audit) {
     const boxes = FAULTS.map((id) => pick(id));
     const autoButton = pick("audit-auto");
     const status = pick("audit-status");
-    const tour = ["00000", "10000", "01000", "00100", "00010", "00001"];
-    const MOST = tour.length;   // one pass, and only after the visitor presses Play
-    let on = false, seen = false, timer = 0, at = 0, shown = 0;
+    const tour = ["00000", "10000", "00100", "01000", "00010", "00001"];
+    let most = 3;   // by itself: a clean run, a forbidden call, a missing hand-over; the button plays all six
+    let on = true, seen = false, timer = 0, at = 0, shown = 0;
     const label = () => {
       autoButton.textContent = on ? "Stop the tour" : "Play the tour";
       autoButton.setAttribute("aria-pressed", String(on));
       status.setAttribute("aria-live", on ? "off" : "polite");
     };
     const next = () => {
-      clearTimeout(timer);
+      clearTimeout(timer); timer = 0;
       if (!on || !seen || document.hidden) return;
-      if (shown >= MOST) { on = false; label(); return; }
+      if (shown >= most) { on = false; label(); return; }
       const key = tour[at % tour.length];
       boxes.forEach((box, index) => { box.checked = key[index] === "1"; });
       showAudit(true);
       at += 1;
       shown += 1;
-      timer = setTimeout(next, 7600);
+      timer = setTimeout(next, 9800);
     };
-    const takeOver = () => { if (on) { on = false; clearTimeout(timer); label(); } };
+    // Stop both clocks and show the finished report; when interrupted, the same case is played again later.
+    const halt = (again) => {
+      if (!timer) return;
+      clearTimeout(timer); timer = 0;
+      showAudit(false);
+      if (again) { at -= 1; shown -= 1; }
+    };
+    const takeOver = () => { if (on) { on = false; clearTimeout(timer); timer = 0; label(); } };
     boxes.forEach((box) => box.addEventListener("click", takeOver));
     pick("audit-replay").addEventListener("click", takeOver);
     pick("audit-steps").addEventListener("click", (event) => { if (event.target.closest("summary")) takeOver(); });
     autoButton.addEventListener("click", () => {
       on = !on;
-      shown = 0;
+      shown = 0; at = 0; most = tour.length;
       if (on) seen = true;
       label();
-      if (on) next(); else clearTimeout(timer);
+      if (on) next(); else halt(false);
     });
     autoButton.hidden = false;
     label();
     new IntersectionObserver((entries) => {
       seen = entries.some((entry) => entry.isIntersecting);
-      if (seen) next(); else clearTimeout(timer);
+      if (seen) { if (!timer) next(); } else halt(true);
     }, { threshold: 0.5 }).observe(pick("audit-gates"));
-    document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(timer); else next(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) halt(true); else if (!timer) next(); });
+    calm.addEventListener("change", () => { if (calm.matches) { on = false; halt(false); label(); } });
   }
 }
 
