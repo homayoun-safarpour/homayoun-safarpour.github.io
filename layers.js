@@ -51,6 +51,13 @@ if (box) {
     L.g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
     L.li.addEventListener("click", go);
   });
-  if (gov) { gov.addEventListener("click", () => pick(null)); gGov.addEventListener("click", () => pick(null)); }
+  if (gov) {
+    const go = () => pick(null);
+    gov.addEventListener("click", go);
+    gGov.setAttribute("tabindex", "0"); gGov.setAttribute("role", "button"); gGov.setAttribute("aria-label", "Governance");
+    gGov.addEventListener("click", go);
+    gGov.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  }
+  box.classList.add("ly-live");
   pick(layers.find((L) => L.ring === 4) || layers[0]);
 }

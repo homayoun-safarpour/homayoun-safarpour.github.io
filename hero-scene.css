@@ -1,0 +1,66 @@
+/* Home page, first screen: the preview card as a small version of the trace scene (look "bold").
+   Same HTML, no new words. Sizes hang on the card's own width (1cqw), so one set of numbers serves every screen.
+   One camera: depth s from 1 (gate 1) to .714 (gate 6), x = f of the width; a gate is a 150 x 160 frame turned
+   54 degrees and drawn at z = .16 cqw per unit. The floor ends at gate 3. hero-scene.js only adds the timing. */
+@supports (width:1cqw){
+.preview{container-type:inline-size;position:relative;isolation:isolate;gap:.75rem;
+  background:radial-gradient(90% 120% at 20% 45%,#14211c 0%,#0b1310 60%,#080e0c 100%) #0b1310;
+  --q:1cqw;--yh:calc(7.4 * var(--q));--band:calc(31.6 * var(--q));--fs:clamp(.72rem,3.25cqw,.95rem);--lab:calc(var(--fs) * 2.7 + .45rem)}
+.preview ol{position:relative;display:grid;grid-template-columns:39.6% 30% 30.4%;grid-template-rows:var(--lab) var(--band) var(--lab);gap:0}
+.preview ol li{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:.05rem;min-width:0;
+  border:0;border-radius:0;background:none;padding:0 .5rem 0 0;font-size:var(--fs);line-height:1.25;color:#eef4ef;
+  --c:#3b5147;--cs:#22322b;--bs:solid;--lit:0;--solid:1;--rule:#2a3b34;--glow:none;
+  --z:calc(var(--s) * .16 * var(--q));--gx:calc((var(--f) - var(--cl)) / var(--cw) * 100%)}
+.preview ol li span{font-family:var(--serif);font-size:1.08em;letter-spacing:-.01em}
+.preview ol li b{font-size:max(.64rem,.76em);letter-spacing:.03em;transition:color .25s}
+.preview ol li.hs-wait b{color:transparent}
+.preview ol li.hs-wait{color:#b7c6bd}
+.preview ol li.pv-pass:not(.hs-wait){--c:#bce6c9;--cs:#79b092;--lit:1;--rule:#7fb796;--glow:drop-shadow(0 0 calc(1.2 * var(--q)) rgba(188,230,201,.7))}
+.preview ol li.pv-missing:not(.hs-wait){--c:#9aa9a1;--bs:dashed;--solid:0;--rule:#55655d}
+.preview ol li.pv-not-run:not(.hs-wait){--c:#6f7f77;--bs:dotted;--solid:0;--rule:#3c4c45}
+.preview ol li:nth-child(odd){grid-row:1;--bt:100%;background:linear-gradient(var(--rule),var(--rule)) 0 100%/calc(100% - .5rem) 1px no-repeat}
+.preview ol li:nth-child(even){grid-row:3;--bt:calc(var(--band) * -1);padding-top:.4rem;background:linear-gradient(var(--rule),var(--rule)) 0 0/calc(100% - .5rem) 1px no-repeat}
+.preview ol li:nth-child(1){grid-column:1;--cl:0;--cw:.396;--f:.1232;--s:1}
+.preview ol li:nth-child(2){grid-column:1;--cl:0;--cw:.396;--f:.3150;--s:.9259}
+.preview ol li:nth-child(3){grid-column:2;--cl:.396;--cw:.3;--f:.4802;--s:.8621}
+.preview ol li:nth-child(4){grid-column:2;--cl:.396;--cw:.3;--f:.6241;--s:.8065}
+.preview ol li:nth-child(5){grid-column:3;--cl:.696;--cw:.304;--f:.7506;--s:.7576}
+.preview ol li:nth-child(6){grid-column:3;--cl:.696;--cw:.304;--f:.8627;--s:.7143}
+/* a gate: light in the opening, front face, far and near side of the posts */
+.preview ol li::before,.preview ol li span::before{content:"";position:absolute;box-sizing:border-box;pointer-events:none;
+  left:calc(var(--gx) - 75 * var(--z));top:calc(var(--bt) + var(--yh) - 38 * var(--z));width:calc(150 * var(--z));height:calc(160 * var(--z));
+  transform-origin:50% calc(38 * var(--z));transform:perspective(calc(520 * var(--z))) rotateY(-54deg);transition:border-color .25s,opacity .25s}
+.preview ol li::before{z-index:2;border:calc(6 * var(--z)) var(--bs) var(--c);border-bottom:0;filter:var(--glow)}
+.preview ol li span::before{z-index:1;border:calc(6 * var(--z)) solid transparent;border-bottom:0;opacity:var(--lit);
+  background:linear-gradient(to bottom,rgba(188,230,201,.36),rgba(188,230,201,.06)) padding-box}
+.preview ol li::after,.preview ol li b::after{content:"";position:absolute;pointer-events:none;opacity:var(--solid);transform-origin:0 0;transform:skewY(-4deg);
+  transition:background-color .25s,opacity .25s}
+.preview ol li::after{z-index:4;left:calc(var(--gx) + 46.4 * var(--z));top:calc(var(--bt) + var(--yh) - 43 * var(--z));width:calc(13.6 * var(--z));height:calc(181.1 * var(--z));
+  background:linear-gradient(90deg,var(--c) 0 26%,var(--cs) 26%)}
+.preview ol li b::after{z-index:1;left:calc(var(--gx) - 37 * var(--z));top:calc(var(--bt) + var(--yh) - 34.3 * var(--z));width:calc(10 * var(--z));height:calc(144.5 * var(--z));background:var(--cs)}
+/* the hairline from the words to their gate */
+.preview ol li span::after{content:"";position:absolute;width:1px;background:var(--rule);pointer-events:none;transition:background-color .25s}
+.preview ol li:nth-child(odd) span::after{left:var(--gx);top:100%;height:calc(var(--yh) - 38 * var(--z))}
+.preview ol li:nth-child(even) span::after{left:calc(var(--gx) + 49.9 * var(--z));top:calc(var(--yh) + 138.1 * var(--z) + .6 * var(--q) - var(--band));
+  height:calc(var(--band) - var(--yh) - 138.1 * var(--z) - .6 * var(--q))}
+/* the floor ends at gate 3; a dotted line shows where the path would go on */
+.preview ol li:first-child b::before,.preview ol li:nth-child(3) b::before{content:"";position:absolute;z-index:0;pointer-events:none;
+  left:calc(var(--cl) / var(--cw) * -100%);width:calc(100% / var(--cw));top:var(--bt);height:var(--band)}
+.preview ol li:first-child b::before{background:linear-gradient(90deg,#24392f,#18271f 70%);
+  clip-path:polygon(0 calc(var(--yh) + 17.87 * var(--q)),calc(42.57 * var(--q)) calc(var(--yh) + 15.07 * var(--q)),calc(54.9 * var(--q)) calc(var(--yh) + 19.05 * var(--q)),0 calc(var(--yh) + 23.89 * var(--q)))}
+.preview ol li:nth-child(3) b::before{background:repeating-linear-gradient(90deg,#4a6055 0 calc(.9 * var(--q)),transparent calc(.9 * var(--q)) calc(2.6 * var(--q)));
+  clip-path:polygon(calc(51 * var(--q)) calc(var(--yh) + 16.62 * var(--q)),calc(93 * var(--q)) calc(var(--yh) + 13.3 * var(--q)),calc(93 * var(--q)) calc(var(--yh) + 13.3 * var(--q) + 1.3px),calc(51 * var(--q)) calc(var(--yh) + 16.62 * var(--q) + 1.3px))}
+/* the run: its path, and the light standing at the edge of the floor */
+.preview ol::before{content:"";position:absolute;z-index:3;pointer-events:none;left:calc(1.9 * var(--q));top:calc(var(--lab) + var(--yh) + 11.25 * var(--q));
+  width:calc(40.23 * var(--q));height:1.5px;margin-top:-.75px;border-radius:2px;transform-origin:0 50%;transform:rotate(-2.394deg);
+  background:linear-gradient(90deg,rgba(255,243,210,.05),rgba(255,243,210,.85))}
+.preview ol::after{content:"";position:absolute;z-index:3;pointer-events:none;--d:max(9px,calc(2.5 * var(--q)));
+  left:calc(42.09 * var(--q));top:calc(var(--lab) + var(--yh) + 9.57 * var(--q));width:var(--d);height:var(--d);margin:calc(var(--d) / -2);border-radius:50%;
+  background:radial-gradient(circle at 42% 40%,#fff 0 34%,#fff3d2 70%);box-shadow:0 0 calc(1.4 * var(--q)) calc(.4 * var(--q)) rgba(255,243,210,.9),0 0 calc(5 * var(--q)) calc(1.8 * var(--q)) rgba(234,218,176,.34)}
+/* the last word: an unlit slab */
+.preview .pv-end{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.3rem 1rem;border-top:1px solid #1c2a24;padding-top:.8rem}
+.preview .pv-end b{font-size:clamp(1rem,4.4cqw,1.4rem);letter-spacing:.02em;border:2px solid #f4f7f3;border-radius:5px;background:#060b09;padding:.3rem .7rem .35rem;justify-self:start}
+.preview .pv-end span{font-size:clamp(.82rem,3.2cqw,.95rem);line-height:1.35}
+@container (max-width:330px){.preview .pv-end{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.preview ol li::before,.preview ol li::after,.preview ol li *::before,.preview ol li *::after,.preview ol li b{transition:none}}
+}

@@ -1,0 +1,180 @@
+/* Look "bold": the run goes through the gates. One dark scene; light means evidence.
+   Wide screens: six gates stand in perspective on a floor that ends where the evidence ends.
+   Narrow screens: the same gates on one rail. Every word stays plain HTML; the frames are pseudo-elements. */
+#trace{position:relative;isolation:isolate;
+  --b-bg:#0b1310;--b-line:#26362f;--b-text:#eef4ef;--b-soft:#b7c6bd;--b-dim:#93a79c;
+  --b-pass:#bce6c9;--b-fail:#ff9a52;--b-run:#fff3d2;--lab:136px;--band:196px}
+
+/* ---------- the dark block: stage and last word are one piece ---------- */
+#trace .t-stage{background:radial-gradient(90% 120% at 22% 50%,#13201b 0%,var(--b-bg) 58%,#080e0c 100%);color:var(--b-text);
+  border-radius:14px 14px 0 0;padding:14px;gap:14px}
+#trace .sheet{background:#16231e;border:1px solid var(--b-line);border-radius:8px;padding:.8rem .9rem}
+#trace .sheet-head{display:block}
+#trace .sheet-head span{display:block;text-align:left}
+#trace .t-end{background:var(--b-bg);color:var(--b-text);margin-top:0;border-top:1px solid #1c2a24;border-radius:0 0 14px 14px;
+  padding:.85rem 1.1rem 1rem;box-shadow:0 26px 50px -30px #0b1310}
+#trace #talk{color:#f4f7f3}
+#trace #overall{border-radius:5px;border:2px solid transparent;padding:.55rem 1.2rem .6rem;position:relative}
+#trace #overall strong{font-size:1.55rem;letter-spacing:.02em}
+#trace #overall[data-verdict=pass]{background:var(--b-pass);color:#0f3b2c;box-shadow:0 0 34px -6px rgba(188,230,201,.55)}
+#trace #overall[data-verdict=fail]{background:var(--b-fail);color:#2b0f00;box-shadow:0 0 34px -6px rgba(255,154,82,.6)}
+#trace #overall[data-verdict=incomplete]{background:#060b09;color:#fff;border-color:#f4f7f3}
+
+/* ---------- gate words on dark ---------- */
+#trace .gate{background:none;border:0;border-radius:0;position:relative;color:var(--b-text);
+  --c:#3b5147;--cs:#22322b;--cb:#1b2924;--bs:solid;--lit:0;--solid:1;--floor:0;--rule:#2a3b34;--rail:#26362f;
+  --veil:none;--shut:inset(0 0 100% 0);--pool:transparent;--glow:none}
+#trace .gate.is-open:not(.b-wait)[data-verdict=pass]{--c:var(--b-pass);--cs:#79b092;--cb:#4f7f66;--lit:1;--floor:1;--rule:#7fb796;--rail:var(--b-pass);
+  --veil:linear-gradient(to bottom,rgba(188,230,201,.34),rgba(188,230,201,.05));--shut:inset(0);--pool:rgba(188,230,201,.42);
+  --glow:drop-shadow(0 0 7px rgba(188,230,201,.7))}
+#trace .gate.is-open:not(.b-wait)[data-verdict=fail]{--c:var(--b-fail);--cs:#c06529;--cb:#8f4c1c;--lit:1;--floor:1;--rule:#c9733a;--rail:var(--b-fail);
+  --veil:repeating-linear-gradient(to bottom,rgba(255,154,82,.95) 0 7px,rgba(70,26,2,.92) 7px 10px);--shut:inset(0);--pool:rgba(255,154,82,.4);
+  --glow:drop-shadow(0 0 7px rgba(255,154,82,.65))}
+#trace .gate.is-open:not(.b-wait)[data-verdict=missing]{--c:#9aa9a1;--bs:dashed;--solid:0;--rule:#55655d;
+  --rail:repeating-linear-gradient(to bottom,#55655d 0 3px,transparent 3px 9px)}
+#trace .gate.is-open:not(.b-wait)[data-verdict=not-run]{--c:#6f7f77;--bs:dotted;--solid:0;--rule:#3c4c45;
+  --rail:repeating-linear-gradient(to bottom,#3c4c45 0 2px,transparent 2px 9px)}
+#trace .gate-name strong{font:400 1.14rem/1.15 var(--serif);letter-spacing:-.012em}
+#trace .gate-name small{color:var(--b-dim)}
+#trace .gate-n{background:none;border:1px var(--bs) var(--c);color:var(--b-text);width:1.4rem;height:1.4rem;font-size:.74rem}
+#trace .gate.is-open:not(.b-wait)[data-verdict=pass] .gate-n{background:var(--b-pass);color:#0f3b2c}
+#trace .gate.is-open:not(.b-wait)[data-verdict=fail] .gate-n{background:var(--b-fail);color:#2b0f00}
+#trace .gate-verdict{border:1px solid transparent;border-radius:3px;letter-spacing:.03em}
+#trace [data-verdict=pass] .gate-verdict{background:var(--b-pass);color:#0f3b2c}
+#trace [data-verdict=fail] .gate-verdict{background:var(--b-fail);color:#2b0f00}
+#trace [data-verdict=missing] .gate-verdict{background:none;color:#fff;border:1px dashed #c8d3cc}
+#trace [data-verdict=not-run] .gate-verdict{background:none;color:#c8d3cc;border:1px dotted #8d9c94}
+#trace .gate-q{color:var(--b-soft)}
+#trace .gate-said{color:var(--b-dim)}
+#trace.js .gate:not(.is-open) .gate-name strong,#trace .gate.b-wait .gate-name strong{color:var(--b-soft)}
+#trace .gate.b-wait .gate-verdict,#trace .gate.b-wait .gate-said{visibility:hidden}
+#trace #sheet-lines .line.b-wait.b-wait{color:#9fb3a8;font-weight:400}
+
+/* ---------- wide: the gates in perspective ----------
+   One camera for all six: depth s runs from 1 (gate 1) to .714 (gate 6), x = f(s) of the width, eye level --yh.
+   A gate is a 150 x 160 frame turned 54 degrees and drawn at size z = 1.12 s; its feet stand at -44.24s / +55.89s px
+   from the middle of the floor. The same numbers are in look-bold.js (YH, RISE, S_DEEP, E_DEEP). */
+@media (min-width:1260px){
+  #trace{--lab:116px;--band:210px;--yh:50px}
+  .t-main{padding-top:10px}
+  #trace .t-controls{margin-bottom:.65rem}
+  #trace .t-player{margin-top:.6rem}
+  #trace .t-stage,#trace .t-end{margin-inline:-22px}
+  #trace .t-stage{grid-template-columns:338px minmax(0,1fr);height:calc(var(--lab)*2 + var(--band) + 20px);padding:10px 6px 10px 12px}
+  #trace .sheet{min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:.75rem .8rem}
+  #trace .sheet::after{content:"";position:absolute;right:-2px;top:calc(var(--lab) + var(--yh) + 64px);width:3px;height:30px;border-radius:2px;background:var(--b-run);
+    box-shadow:0 0 12px 1px rgba(255,243,210,.55)}
+  #trace #sheet-lines{font-size:.68rem;line-height:1.5}
+  #trace #sheet-lines .line{grid-template-columns:1.9rem minmax(0,1fr);gap:.4rem}
+  #trace #sheet-lines .fold{padding-left:2.3rem;font-size:.66rem}
+  #trace #sheet-lines code{white-space:normal;overflow-wrap:anywhere}
+  #gates{--mode:deep;position:relative;grid-template-columns:39.6% 30% 30.4%;grid-template-rows:var(--lab) var(--band) var(--lab);gap:0;height:100%}
+  /* the floor: it carries the run as far as gate 3 and stops; later pieces belong to the gates that have evidence */
+  #gates::before{content:"";position:absolute;z-index:0;left:0;right:0;top:var(--lab);height:var(--band);pointer-events:none;
+    background:linear-gradient(90deg,#1e3029,#16241e 60%);
+    clip-path:polygon(-14px 176.4px,calc(48.02% - 38.1px) 155.5px,calc(48.02% + 48.2px) 183.3px,-14px 217.3px)}
+  /* where the path would go on */
+  #gates::after{content:"";position:absolute;z-index:0;left:0;right:0;top:var(--lab);height:var(--band);pointer-events:none;
+    background:repeating-linear-gradient(90deg,#42564c 0 5px,transparent 5px 15px);
+    clip-path:polygon(calc(48.02% + 16px) 167.1px,calc(92.56% + 4px) 143.6px,calc(92.56% + 4px) 145.1px,calc(48.02% + 16px) 168.6px)}
+  #trace .gate{display:flex;flex-direction:column;padding:0 18px 0 0;min-width:0;
+    --z:calc(var(--s) * 1.12);--pz:calc(var(--ps) * 1.12);--gx:calc((var(--f) - var(--cl)) / var(--cw) * 100%)}
+  #trace .gate:nth-child(odd){grid-row:1;padding-bottom:6px;--bt:100%;
+    background:linear-gradient(var(--rule),var(--rule)) 0 100%/calc(100% - 14px) 1px no-repeat}
+  #trace .gate:nth-child(even){grid-row:3;padding-top:7px;--bt:calc(var(--band) * -1);
+    background:linear-gradient(var(--rule),var(--rule)) 0 0/calc(100% - 14px) 1px no-repeat}
+  #trace .gate:nth-child(1){grid-column:1;--cl:0;--cw:.396;--f:.1232;--s:1}
+  #trace .gate:nth-child(2){grid-column:1;--cl:0;--cw:.396;--f:.3150;--s:.9259}
+  #trace .gate:nth-child(3){grid-column:2;--cl:.396;--cw:.3;--f:.4802;--s:.8621}
+  #trace .gate:nth-child(4){grid-column:2;--cl:.396;--cw:.3;--f:.6241;--s:.8065;--pf:.4802;--ps:.8621}
+  #trace .gate:nth-child(5){grid-column:3;--cl:.696;--cw:.304;--f:.7506;--s:.7576;--pf:.6241;--ps:.8065}
+  #trace .gate:nth-child(6){grid-column:3;--cl:.696;--cw:.304;--f:.8627;--s:.7143;--pf:.7506;--ps:.7576}
+  #trace .gate-name{flex-wrap:nowrap;white-space:nowrap}
+  #trace .gate-name strong{font-size:1.1rem}
+  #trace .gate-name small{font-size:.68rem}
+  #trace .gate-said{-webkit-line-clamp:3;min-height:0;font-size:.69rem;margin-top:.3rem!important}
+  #trace .gate-q{font-size:.78rem;line-height:1.35;margin-top:.3rem!important}
+  /* one gate: back face, light in the opening, front face, and the near post that the run passes behind */
+  #trace .gate::before,#trace .gate::after,#trace .gate-name::before,#trace .gate-head::after{content:"";position:absolute;box-sizing:border-box;pointer-events:none;
+    left:calc(var(--gx) - 75px);top:calc(var(--bt) + var(--yh) - 38px);width:150px;height:160px;transform-origin:50% 38px;
+    transform:scale(var(--z)) perspective(520px) rotateY(-54deg);transition:border-color .25s,opacity .25s}
+  #trace .gate-name::before{z-index:1;border:6px solid var(--cb);border-bottom:0;opacity:var(--solid);
+    transform:translate(calc(10px * var(--z)),calc(-.7px * var(--z))) scale(var(--z)) perspective(520px) rotateY(-54deg)}
+  #trace .gate-head::after{z-index:1;border:6px solid transparent;border-bottom:0;background:var(--veil) padding-box;opacity:var(--lit);
+    clip-path:var(--shut);transition:clip-path .17s cubic-bezier(.7,0,1,.6),opacity .1s}
+  #trace .gate::before{z-index:2;border:6px var(--bs) var(--c);border-bottom:0;filter:var(--glow)}
+  #trace .gate::after{z-index:4;border-right:6px var(--bs) var(--c)}
+  /* thickness: the side of each post that faces the viewer, between front and back face */
+  #trace .gate-name::after,#trace .gate-name strong::before{content:"";position:absolute;pointer-events:none;background:var(--cs);opacity:var(--solid);
+    width:calc(10px * var(--z) + 1px);transform-origin:0 0;transform:skewY(-4deg);transition:background-color .25s,opacity .25s}
+  #trace .gate-name::after{z-index:4;left:calc(var(--gx) + 49.4px * var(--z));top:calc(var(--bt) + var(--yh) - 43px * var(--z));height:calc(181.1px * var(--z))}
+  #trace .gate-name strong::before{z-index:1;left:calc(var(--gx) - 37px * var(--z));top:calc(var(--bt) + var(--yh) - 34.3px * var(--z));height:calc(144.5px * var(--z))}
+  /* the hairline that ties the words to their gate */
+  #trace .gate-head::before{content:"";position:absolute;width:1px;background:var(--rule);pointer-events:none;transition:background-color .25s}
+  #trace .gate:nth-child(odd) .gate-head::before{left:var(--gx);top:100%;height:calc(var(--yh) - 38px * var(--z))}
+  #trace .gate:nth-child(even) .gate-head::before{left:calc(var(--gx) + 49.9px * var(--z));top:calc(var(--yh) + 5px + 138.1px * var(--z) - var(--band));
+    height:calc(var(--band) - var(--yh) - 5px - 138.1px * var(--z))}
+  /* light on the floor, and the floor a gate with evidence brings with it */
+  #trace .gate-q::before,#trace .gate-q::after{content:"";position:absolute;pointer-events:none;left:calc(var(--cl) / var(--cw) * -100%);width:calc(100% / var(--cw));
+    top:var(--bt);height:var(--band);transition:opacity .3s}
+  #trace .gate-q::before{z-index:1;opacity:var(--lit);
+    clip-path:polygon(-14px 176.4px,calc(92.56% - 30.5px) 134.4px,calc(92.56% + 38.6px) 156.7px,-14px 217.3px);
+    background:radial-gradient(ellipse calc(150px * var(--z)) calc(34px * var(--z)) at calc(var(--f) * 100% + 5px) calc(var(--yh) + 123px * var(--z)),var(--pool),transparent 72%)}
+  #trace .gate:nth-child(n+4) .gate-q::after{z-index:0;opacity:var(--floor);background:#16241e;
+    clip-path:polygon(calc(var(--pf) * 100% - 39.5px * var(--pz) - 1px) calc(var(--yh) + 109.25px * var(--pz)),calc(var(--f) * 100% - 39.5px * var(--z)) calc(var(--yh) + 109.25px * var(--z)),
+      calc(var(--f) * 100% + 49.9px * var(--z)) calc(var(--yh) + 138.1px * var(--z)),calc(var(--pf) * 100% + 49.9px * var(--pz) - 1px) calc(var(--yh) + 138.1px * var(--pz)))}
+  #trace .gate:nth-child(6) .gate-q::after{
+    clip-path:polygon(calc(var(--pf) * 100% - 39.5px * var(--pz) - 1px) calc(var(--yh) + 109.25px * var(--pz)),calc(92.56% - 30.5px) 134.4px,
+      calc(92.56% + 38.6px) 156.7px,calc(var(--pf) * 100% + 49.9px * var(--pz) - 1px) calc(var(--yh) + 138.1px * var(--pz)))}
+  #trace .t-end{padding:.5rem 1.3rem .6rem}
+  #trace #talk{font-size:1.42rem;min-height:2.5em}
+  #trace #overall{padding:.3rem 1.2rem .4rem}
+  #trace #overall strong{font-size:1.45rem}
+}
+
+/* ---------- narrow: the same gates on one rail ---------- */
+@media (max-width:1259.98px){
+  #gates{--mode:rail;position:relative;grid-template-columns:minmax(0,1fr);gap:0}
+  #trace .gate{padding:.7rem 0 .75rem 48px}
+  #trace .gate::before{content:"";position:absolute;left:15px;top:0;bottom:0;width:2px;background:var(--rail);pointer-events:none}
+  #trace .gate::after{content:"";position:absolute;z-index:2;left:3px;top:13px;width:26px;height:18px;box-sizing:border-box;pointer-events:none;
+    border:3px var(--bs) var(--c);border-bottom:0;border-radius:3px 3px 0 0;filter:var(--glow);transition:border-color .25s}
+  #trace .gate+.gate{background:linear-gradient(#1b2823,#1b2823) 48px 0/calc(100% - 48px) 1px no-repeat}
+  #trace .sheet{min-height:0}
+}
+@media (min-width:861px) and (max-width:1259.98px){#trace .t-stage{grid-template-columns:minmax(0,.85fr) minmax(0,1fr)}}
+@media (max-width:560px){
+  #trace .t-stage{padding:10px;border-radius:10px 10px 0 0}
+  #trace .t-end{z-index:5;border-radius:0 0 10px 10px;padding:.55rem .7rem;box-shadow:0 -14px 22px -14px #000}
+  #trace #overall{padding:.4rem .5rem}
+  #trace #overall strong{font-size:.9rem}
+}
+
+/* ---------- the moving parts (made by look-bold.js, decoration only) ---------- */
+.b-fx{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none}
+.b-fx i{position:absolute;left:0;top:0;display:block}
+.b-wires{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;opacity:.7}
+.b-wires path{fill:none;stroke:rgba(255,243,210,.5);stroke-width:1}
+.b-wires path.is-bad{stroke:#ff9a52;stroke-width:1.4}
+.b-wires circle{fill:var(--b-run)}
+.b-wires circle.is-bad{fill:#ff9a52}
+.b-trail{height:2px;margin-top:-1px;transform-origin:0 50%;background:linear-gradient(90deg,rgba(255,243,210,.04),rgba(255,243,210,.8));border-radius:2px}
+.b-orb{width:0;height:0}
+.b-orb::before{content:"";position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 42% 40%,#fff 0 34%,var(--b-run) 70%);
+  box-shadow:0 0 10px 3px rgba(255,243,210,.9),0 0 38px 13px rgba(234,218,176,.36)}
+.b-orb.has-bad::before{background:radial-gradient(circle at 66% 64%,#ff8a3a 0 17%,transparent 19%),radial-gradient(circle at 42% 40%,#fff 0 34%,var(--b-run) 70%)}
+.b-orb.is-held::before{background:radial-gradient(circle at 42% 40%,#ffe2c7 0 30%,#ff9a52 72%);box-shadow:0 0 10px 3px rgba(255,154,82,.9),0 0 38px 13px rgba(255,154,82,.32)}
+[data-b-mode=deep] .b-orb::after{content:"";position:absolute;left:-30px;top:61px;width:60px;height:14px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,243,210,.34),transparent)}
+[data-b-mode=deep] .b-orb.is-held::after{background:radial-gradient(closest-side,rgba(255,154,82,.34),transparent)}
+.b-spark{width:26px;height:4px;margin:-2px 0 0 -24px;border-radius:2px;transform-origin:24px 50%;background:linear-gradient(90deg,rgba(255,243,210,0),var(--b-run) 80%,#fff);filter:drop-shadow(0 0 4px rgba(255,243,210,.8))}
+.b-spark.is-bad{background:linear-gradient(90deg,rgba(255,154,82,0),#ff9a52 80%,#ffd9bd);filter:drop-shadow(0 0 4px rgba(255,154,82,.85))}
+.b-head{height:30px;margin-top:-30px;background:linear-gradient(to bottom,transparent,rgba(188,230,201,.15));border-bottom:1px solid rgba(188,230,201,.9)}
+.b-ring{width:30px;height:30px;margin:-15px;border-radius:50%;border:1.5px solid var(--b-pass)}
+.b-ring.is-fail{border-color:var(--b-fail)}
+.b-ghost{width:14px;height:14px;margin:-7px;border-radius:50%;border:1.5px dashed var(--b-fail)}
+.b-card{width:22px;height:28px;margin:-14px -11px;border-radius:2px;box-shadow:0 0 14px rgba(244,236,208,.55);
+  background:linear-gradient(#a3966d,#a3966d) 4px 7px/14px 1.5px no-repeat,linear-gradient(#a3966d,#a3966d) 4px 12px/10px 1.5px no-repeat,linear-gradient(#a3966d,#a3966d) 4px 17px/14px 1.5px no-repeat,linear-gradient(#a3966d,#a3966d) 4px 22px/8px 1.5px no-repeat,#f4ecd0}
+.b-shock{height:2px;margin-top:-1px;background:currentColor;border-radius:2px}
+#trace.b-now .gate::before,#trace.b-now .gate::after,#trace.b-now .gate *::before,#trace.b-now .gate *::after{transition:none!important}
+@media (prefers-reduced-motion:reduce){#trace .gate::before,#trace .gate::after,#trace .gate *::before,#trace .gate *::after{transition:none!important}}
